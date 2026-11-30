@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.1] - 2026-11-30
+
+### Security
+- **`curve25519-dalek` updated to 5.1.0**, for
+  [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620): its
+  AVX-512 backend could compute wrong results in some elliptic-curve
+  operations. ZapTerm uses the library for SSH (through `russh`). The
+  released builds never enabled that backend — in 5.0.0 it takes compiler
+  flags that ZapTerm's builds don't set — so they were not affected; the
+  update removes the faulty code all the same.
+
 ## [1.9.0] - 2026-11-25
 
 The automation work, tested as the 1.8.x betas (`v1.8.0-beta` to
