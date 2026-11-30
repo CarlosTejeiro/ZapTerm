@@ -1701,6 +1701,7 @@
 
     let unlistenStats: UnlistenFn | null = null
     listen<{ session_id: string; bytes_per_sec: number }>('session-stats', (e) => {
+      if (bytesPerSecBySession[e.payload.session_id] === e.payload.bytes_per_sec) return
       bytesPerSecBySession = {
         ...bytesPerSecBySession,
         [e.payload.session_id]: e.payload.bytes_per_sec,

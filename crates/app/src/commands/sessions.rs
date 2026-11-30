@@ -397,9 +397,21 @@ impl LineHold {
     }
 }
 
+/// Whether `rate` differs from the one last sent; remembers it when it does.
+fn rate_changed(sent: &mut Option<u64>, rate: u64) -> bool {
+    if *sent == Some(rate) {
+        return false;
+    }
+    *sent = Some(rate);
+    true
+}
+
 /// Spawn a task that emits `session-stats { session_id, bytes_per_sec }`
-/// every second. Returns the JoinHandle so the session close path can abort
-/// it (otherwise the task would keep ticking for a dead UUID).
+/// when the rate changes, checked every second. An idle session emits
+/// nothing: an event a second per open session kept the web process working
+/// for as long as the window was open. Returns the JoinHandle so the session
+/// close path can abort it (otherwise the task would keep ticking for a dead
+/// UUID).
 fn spawn_stats_emitter(
     app: AppHandle,
     session_id: String,
@@ -407,6 +419,8 @@ fn spawn_stats_emitter(
 ) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let mut last = 0u64;
+        // The rate the frontend last heard; it shows nothing until the first.
+        let mut sent: Option<u64> = None;
         let mut tick = tokio::time::interval(std::time::Duration::from_secs(1));
         tick.tick().await; // discard the immediate first tick
         loop {
@@ -414,6 +428,9 @@ fn spawn_stats_emitter(
             let total = rx_total.load(std::sync::atomic::Ordering::Relaxed);
             let delta = total.saturating_sub(last);
             last = total;
+            if !rate_changed(&mut sent, delta) {
+                continue;
+            }
             let _ = app.emit(
                 "session-stats",
                 SessionStatsPayload {
@@ -2761,6 +2778,21 @@ mod tests {
     use std::collections::HashMap;
     use std::sync::{mpsc, Mutex};
     use std::time::Duration;
+
+    #[test]
+    fn a_rate_is_reported_once_until_it_changes() {
+        let mut sent = None;
+        // The first reading is news, even when it is zero.
+        assert!(rate_changed(&mut sent, 0));
+        // An idle session: nothing more to say.
+        assert!(!rate_changed(&mut sent, 0));
+        assert!(!rate_changed(&mut sent, 0));
+        // Traffic, then quiet again: each change is reported once.
+        assert!(rate_changed(&mut sent, 512));
+        assert!(!rate_changed(&mut sent, 512));
+        assert!(rate_changed(&mut sent, 0));
+        assert!(!rate_changed(&mut sent, 0));
+    }
 
     #[test]
     fn typed_password_reads_the_encrypted_copy_and_warms_the_cache() {

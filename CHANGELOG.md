@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.3] - 2026-11-30
+
+### Fixed
+- **More of the idle CPU on Linux (1.9.2 left two things running).**
+  - Every open session sent the interface its data rate once a second, even
+    with no traffic at all. It is now sent only when the rate changes, so an
+    idle session sends nothing.
+  - The connected time still counted seconds during the first minute, which
+    is when one looks. It now reads `<1 min`, then counts minutes.
+
 ## [1.9.2] - 2026-11-30
 
 ### Fixed
