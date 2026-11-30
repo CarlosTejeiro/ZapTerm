@@ -50,6 +50,7 @@
   import HintPopup from '$lib/hints/HintPopup.svelte'
   import { hintsSettings } from '$lib/hints/store.svelte'
   import { showToast } from '$lib/ui/toast-store.svelte'
+  import { BlinkIdle } from './blinkIdle'
   import { save as saveFileDialog } from '@tauri-apps/plugin-dialog'
 
   const DEFAULT_PALETTE: ColorPalette = {
@@ -249,6 +250,8 @@
   // Held at component scope so safeFit() and the post-open correction can reach
   // it (populated inside onMount).
   let fitAddon: FitAddon | null = null
+  /** Rests the cursor's blinking while nothing happens (see blinkIdle.ts). */
+  let blinkIdle: BlinkIdle | null = null
   let hintController = $state<HintController | null>(null)
   // Teardown resources populated during the async onMount. They're released by
   // a synchronously-registered onDestroy (see the note there): registering the
@@ -830,6 +833,7 @@
   }
 
   function writeOutput(data: number[]) {
+    blinkIdle?.activity()
     term?.write(new Uint8Array(data), () => {
       hintController?.onIncomingFlushed()
     })
@@ -932,12 +936,20 @@
       lineHeight: terminalSettings.lineHeight,
       theme: effectivePalette,
     })
+    const created = term
+    blinkIdle = new BlinkIdle(
+      (blink) => {
+        created.options.cursorBlink = blink
+      },
+      () => terminalSettings.cursorBlink,
+    )
 
     fitAddon = new FitAddon()
     searchAddon = new SearchAddon()
     term.loadAddon(fitAddon)
     term.loadAddon(searchAddon)
     term.open(container)
+    term.textarea?.addEventListener('focus', () => blinkIdle?.activity())
     // Wait for fonts + one layout frame before the first fit so xterm's cell
     // measurement is valid; then fit with retry. Without this, some WebKitGTK
     // builds measure a 1×1 grid and the PTY would be opened at that bad size.
@@ -1259,6 +1271,7 @@
     // Forward keyboard input to the PTY (and to every other registered
     // session when MultiExec broadcast is on).
     term.onData((data: string) => {
+      blinkIdle?.activity()
       if (!sessionId) return
       const u8 = new TextEncoder().encode(data)
       // Feed the hint buffer so it sees the bytes BEFORE the PTY round-trip.
@@ -1308,6 +1321,8 @@
   // it's safe even if the component is destroyed before onMount finishes.
   onDestroy(() => {
     destroyed = true
+    blinkIdle?.dispose()
+    blinkIdle = null
     clearReconnectTimer()
     clearSelfHealTimer()
     resizeObserver?.disconnect()
@@ -1363,7 +1378,9 @@
       term?.refresh(0, term.rows - 1)
     })
     term.options.cursorStyle = terminalSettings.cursorStyle
-    term.options.cursorBlink = terminalSettings.cursorBlink
+    // Applies the setting and starts the idle wait again.
+    void terminalSettings.cursorBlink
+    blinkIdle?.sync()
   })
 </script>
 
@@ -1723,17 +1740,7 @@
     height: 0.5rem;
     background: #ef4444;
     border-radius: 50%;
-    animation: pulse 1.2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.3;
-    }
+    /* Steady: logging can last for hours (see Pane.svelte's recording dot). */
   }
 
   .flex-1 {

@@ -753,24 +753,15 @@
     color: #ef4444 !important;
   }
 
-  /* Recording state — red pulsing dot like SecureCRT's session log
-     indicator. The button stays visible (not just on hover) while
-     logging is active so the user knows. */
+  /* Recording state — a steady red dot. The button stays visible (not just
+     on hover) while logging is active so the user knows. It used to pulse,
+     but a session can be logged for hours and an endless animation makes
+     WebKitGTK compose the window every frame all that time. */
   .ph-btn-rec.recording {
     opacity: 1 !important;
-    animation: ph-rec-pulse 1.4s ease-in-out infinite;
   }
   .ph-btn-rec.recording:hover {
     background: rgba(239, 68, 68, 0.18);
-  }
-  @keyframes ph-rec-pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.55;
-    }
   }
 
   /* Inner breathing room so terminal text doesn't kiss the card edge —

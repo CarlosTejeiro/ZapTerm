@@ -132,6 +132,7 @@ dependencies = [
  "core-transport",
  "core-vault",
  "gethostname",
+ "gtk",
  "notify",
  "regex",
  "serde",

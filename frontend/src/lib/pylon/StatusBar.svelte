@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nextUptimeChange, uptimeText } from './uptime'
   import type { PylonTheme } from '$lib/themes/index'
   import type { TcpMss } from '$lib/bridge/types'
 
@@ -87,26 +88,22 @@
   let uptimeStr = $state('')
 
   $effect(() => {
-    // Track status as a dependency; restart timer on each connect
-    if (status === 'connected') {
-      const startTime = Date.now()
-      function tick() {
-        const secs = Math.floor((Date.now() - startTime) / 1000)
-        const h = Math.floor(secs / 3600)
-        const m = Math.floor((secs % 3600) / 60)
-        const s = secs % 60
-        uptimeStr =
-          h > 0
-            ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-            : `${m}:${String(s).padStart(2, '0')}`
-      }
-      tick()
-      const timer = setInterval(tick, 1000)
-      return () => {
-        clearInterval(timer)
-        uptimeStr = ''
-      }
-    } else {
+    // Track status as a dependency; restart on each connect.
+    if (status !== 'connected') {
+      uptimeStr = ''
+      return
+    }
+    const startTime = Date.now()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // One update per change of the text (see uptime.ts), not one per second.
+    function tick() {
+      const elapsed = Date.now() - startTime
+      uptimeStr = uptimeText(elapsed / 1000)
+      timer = setTimeout(tick, nextUptimeChange(elapsed))
+    }
+    tick()
+    return () => {
+      clearTimeout(timer)
       uptimeStr = ''
     }
   })

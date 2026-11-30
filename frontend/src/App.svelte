@@ -41,6 +41,7 @@
   import { loadOsVersion, setOsVersion } from '$lib/cmdlists/osVersions.svelte'
   import KeyboardInteractiveDialog from '$lib/terminal/KeyboardInteractiveDialog.svelte'
   import ScriptPanel from '$lib/scripting/ScriptPanel.svelte'
+  import { startCaretIdle } from '$lib/ui/caretIdle'
   import ScriptStartDialog from '$lib/scripting/ScriptStartDialog.svelte'
   import BulkAddDialog from '$lib/inventory/BulkAddDialog.svelte'
   import ActivityDialog from '$lib/activity/ActivityDialog.svelte'
@@ -1664,6 +1665,9 @@
         })
     }
   })
+
+  // The text caret rests after a while without activity (see caretIdle.ts).
+  onMount(() => startCaretIdle())
 
   onMount(() => {
     function onKeydown(e: KeyboardEvent) {

@@ -721,6 +721,11 @@ export async function setSetting(key: string, value: string): Promise<void> {
   return invoke<void>('set_setting', { key, value })
 }
 
+/** Linux: turn the blinking of the text caret on or off (nothing elsewhere). */
+export async function setCaretBlink(blink: boolean): Promise<void> {
+  return invoke<void>('set_caret_blink', { blink })
+}
+
 export async function listColorSchemes(): Promise<ColorScheme[]> {
   return invoke<ColorScheme[]>('list_color_schemes')
 }

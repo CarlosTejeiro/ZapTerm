@@ -46,6 +46,10 @@ sha2               = "0.10"
 gethostname        = "1"
 ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The text caret's blinking (commands/caret.rs). Already in the tree via tauri.
+gtk = "0.18"
+
 [target.'cfg(windows)'.dependencies]
 # Read PuTTY sessions straight from HKCU when importing on Windows. The
 # cross-platform `.reg`-export parser needs no dependency and is tested.
