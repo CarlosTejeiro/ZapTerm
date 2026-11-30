@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.2] - 2026-11-30
+
+### Fixed
+- **ZapTerm used CPU while doing nothing (Linux).** With a session connected
+  and nobody touching anything, the web process (`WebKitWebProcess`) stayed
+  busy: 7–8 % of a core as seen on an Ubuntu desktop, far more where
+  graphics are drawn by software (virtual machines, remote desktops). On Linux, every change of
+  what is on screen makes the whole window be composed again, and three
+  things changed without rest:
+  - The **connected time** in the status bar counted every second. It now
+    counts seconds during the first minute and minutes after that (`up 5
+    min`, `up 1 h 05 min`).
+  - The **terminal's cursor** blinked for ever. It now stops blinking after
+    10 seconds without a key, output or focus, and blinks again at the next
+    one, the way GTK applications rest their caret. The "Cursor blink"
+    setting still decides whether it blinks at all.
+  - The **text caret** of the hidden field the terminal uses to read the
+    keyboard blinked too, unseen. The caret (in every text box) now rests
+    after 10 seconds without keyboard or mouse activity, as in other GTK
+    applications.
+
+  The dot of a connection **waiting** for an assistant or a notebook and the
+  **recording** mark of a session being logged are now steady instead of
+  pulsing: both can stay on for hours.
+
 ## [1.9.1] - 2026-11-30
 
 ### Security

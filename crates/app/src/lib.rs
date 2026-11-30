@@ -322,6 +322,7 @@ pub fn run() {
             commands::highlight::delete_highlight_rule,
             commands::highlight::update_highlight_rule,
             commands::highlight::test_highlight_pattern,
+            commands::caret::set_caret_blink,
             commands::update::check_for_update,
             commands::update::download_update,
             commands::update::install_update,

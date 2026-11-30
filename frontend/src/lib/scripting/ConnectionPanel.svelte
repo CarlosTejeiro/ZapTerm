@@ -428,25 +428,16 @@
     flex-shrink: 0;
     background: color-mix(in srgb, var(--zx-text) 30%, transparent);
   }
+  /* Static, no "breathing": the connection can wait for hours, and an endless
+     animation makes WebKitGTK compose the window every frame all that time. */
   .status.wait .dot {
     background: var(--zx-warn);
-    animation: breathe 1.6s ease-in-out infinite;
   }
   .status.ok .dot {
     background: var(--zx-ok);
   }
   .status.warn .dot {
     background: var(--zx-warn);
-  }
-  @keyframes breathe {
-    50% {
-      opacity: 0.35;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .status.wait .dot {
-      animation: none;
-    }
   }
   .btn {
     all: unset;
