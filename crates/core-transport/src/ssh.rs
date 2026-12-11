@@ -156,6 +156,28 @@ pub enum SshAuth {
     Agent {
         priority: AgentPriority,
     },
+    /// `first`, then whatever the server asks for after accepting it: a
+    /// second factor (password + code, key + code…). Those prompts go to
+    /// `interactive`. Build it with [`SshAuth::then_interactive`].
+    Then {
+        first: Box<SshAuth>,
+        interactive: KiResponder,
+    },
+}
+
+impl SshAuth {
+    /// The same authentication, with `interactive` to answer what the server
+    /// asks for once it has accepted it. Keyboard-interactive already has a
+    /// responder of its own, which serves for that too.
+    pub fn then_interactive(self, interactive: KiResponder) -> Self {
+        match self {
+            already @ (SshAuth::KeyboardInteractive { .. } | SshAuth::Then { .. }) => already,
+            first => SshAuth::Then {
+                first: Box::new(first),
+                interactive,
+            },
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -939,7 +961,9 @@ async fn connect_only(
 /// so both modern OpenSSH (which refuses SHA-1) and legacy devices (which
 /// only accept it) authenticate. Bounded so a server that never sends
 /// EXT_INFO can't stall the login.
-async fn rsa_hash_candidates(session: &client::Handle<SshClientHandler>) -> Vec<Option<HashAlg>> {
+async fn rsa_hash_candidates<H: client::Handler>(
+    session: &client::Handle<H>,
+) -> Vec<Option<HashAlg>> {
     match tokio::time::timeout(
         std::time::Duration::from_secs(3),
         session.best_supported_rsa_hash(),
@@ -951,6 +975,35 @@ async fn rsa_hash_candidates(session: &client::Handle<SshClientHandler>) -> Vec<
     }
 }
 
+/// How one step of the authentication ended.
+#[derive(Debug)]
+enum Outcome {
+    Success,
+    Failed,
+    /// Accepted, but the server wants more ("partial success" in the
+    /// protocol): one of these methods has to follow.
+    More(russh::MethodSet),
+}
+
+impl From<AuthResult> for Outcome {
+    fn from(result: AuthResult) -> Self {
+        match result {
+            AuthResult::Success => Outcome::Success,
+            AuthResult::Failure {
+                partial_success: true,
+                remaining_methods,
+            } => Outcome::More(remaining_methods),
+            AuthResult::Failure { .. } => Outcome::Failed,
+        }
+    }
+}
+
+/// How many methods in a row a server may ask for before we give up (a
+/// server that answers "partial success" for ever must not loop us).
+const MAX_FACTORS: usize = 4;
+/// How many requests one keyboard-interactive exchange may make.
+const MAX_KI_ROUNDS: usize = 20;
+
 /// Authenticate `user` against an already-connected session using `auth`.
 /// Returns true on success, false if the server rejected every attempt.
 async fn perform_auth(
@@ -958,23 +1011,45 @@ async fn perform_auth(
     user: String,
     auth: SshAuth,
 ) -> Result<bool, Error> {
-    match auth {
+    let (first, interactive) = match auth {
+        SshAuth::Then { first, interactive } => (*first, Some(interactive)),
+        other => (other, None),
+    };
+    // The agent's code differs per platform and is tied to the real client
+    // handler; everything else is in `auth_with`.
+    if let SshAuth::Agent { priority } = first {
+        let outcome = agent_auth(session, user.clone(), priority).await?;
+        return further_factors(session, &user, outcome, interactive.as_ref()).await;
+    }
+    auth_with(session, user, first, interactive).await
+}
+
+/// [`perform_auth`] for every method but the agent.
+async fn auth_with<H: client::Handler>(
+    session: &mut client::Handle<H>,
+    user: String,
+    first: SshAuth,
+    interactive: Option<KiResponder>,
+) -> Result<bool, Error> {
+    let outcome = match first {
         SshAuth::Password(password) => {
             let result = session
                 .authenticate_password(user.clone(), password.clone())
                 .await
                 .map_err(Error::Ssh)?;
             match result {
-                AuthResult::Success => Ok(true),
                 // Many PAM servers turn plain password auth off and ask for
                 // the password through keyboard-interactive instead; answer
-                // it with the same password, as OpenSSH does.
+                // its first question with the same password, as OpenSSH
+                // does. What it asks after that (a code) goes to the user.
                 AuthResult::Failure {
-                    remaining_methods, ..
+                    partial_success: false,
+                    remaining_methods,
                 } if remaining_methods.contains(&russh::MethodKind::KeyboardInteractive) => {
-                    password_via_keyboard_interactive(session, user, &password).await
+                    keyboard_interactive(session, &user, interactive.as_ref(), Some(&password))
+                        .await?
                 }
-                AuthResult::Failure { .. } => Ok(false),
+                other => other.into(),
             }
         }
         SshAuth::PublicKey {
@@ -999,6 +1074,7 @@ async fn perform_auth(
             } else {
                 vec![None]
             };
+            let mut outcome = Outcome::Failed;
             for hash_alg in candidates {
                 let result = session
                     .authenticate_publickey(
@@ -1007,38 +1083,125 @@ async fn perform_auth(
                     )
                     .await
                     .map_err(Error::Ssh)?;
-                if matches!(result, AuthResult::Success) {
-                    return Ok(true);
+                outcome = result.into();
+                if !matches!(outcome, Outcome::Failed) {
+                    break;
                 }
             }
-            Ok(false)
+            outcome
         }
         SshAuth::KeyboardInteractive { responder } => {
-            let mut response = session
-                .authenticate_keyboard_interactive_start(user, None)
+            let outcome = keyboard_interactive(session, &user, Some(&responder), None).await?;
+            // Its own responder answers whatever follows.
+            return further_factors(session, &user, outcome, Some(&responder)).await;
+        }
+        // Handled by `perform_auth` and unwrapped before getting here.
+        SshAuth::Agent { .. } | SshAuth::Then { .. } => Outcome::Failed,
+    };
+    further_factors(session, &user, outcome, interactive.as_ref()).await
+}
+
+/// Carry on while the server, having accepted one method, asks for another:
+/// keyboard-interactive (the usual second factor) or a password. Without
+/// `interactive` there is nobody to ask, and that is a failure.
+async fn further_factors<H: client::Handler>(
+    session: &mut client::Handle<H>,
+    user: &str,
+    mut outcome: Outcome,
+    interactive: Option<&KiResponder>,
+) -> Result<bool, Error> {
+    for _ in 0..MAX_FACTORS {
+        let remaining = match outcome {
+            Outcome::Success => return Ok(true),
+            Outcome::Failed => return Ok(false),
+            Outcome::More(remaining) => remaining,
+        };
+        let Some(responder) = interactive else {
+            return Ok(false);
+        };
+        outcome = if remaining.contains(&russh::MethodKind::KeyboardInteractive) {
+            keyboard_interactive(session, user, Some(responder), None).await?
+        } else if remaining.contains(&russh::MethodKind::Password) {
+            let answers = (responder)(KiRequest {
+                name: String::new(),
+                instructions: "The server also asks for this account's password.".to_string(),
+                prompts: vec![KiPrompt {
+                    prompt: "Password: ".to_string(),
+                    echo: false,
+                }],
+            })
+            .await;
+            let Some(password) = answers.into_iter().next() else {
+                return Ok(false);
+            };
+            session
+                .authenticate_password(user.to_string(), password)
                 .await
-                .map_err(Error::Ssh)?;
-            loop {
-                match response {
-                    KeyboardInteractiveAuthResponse::Success => return Ok(true),
-                    KeyboardInteractiveAuthResponse::Failure { .. } => return Ok(false),
-                    // No questions (some PAM stacks send one after the last
-                    // step, or one carrying only instructions): answer it
-                    // empty instead of showing the user a blank dialog.
-                    KeyboardInteractiveAuthResponse::InfoRequest { ref prompts, .. }
-                        if prompts.is_empty() =>
-                    {
-                        response = session
-                            .authenticate_keyboard_interactive_respond(Vec::new())
-                            .await
-                            .map_err(Error::Ssh)?;
+                .map_err(Error::Ssh)?
+                .into()
+        } else {
+            // A key or something we can't give at this point.
+            return Ok(false);
+        };
+    }
+    Ok(false)
+}
+
+/// One keyboard-interactive exchange. The server's questions go to
+/// `responder`. With `auto_password`, the first request is answered with it
+/// when all it asks is hidden (the PAM "Password:" of a login that was given
+/// a password): once only, so a code asked next is never sent the password.
+/// The same question straight back means that password was refused: that is
+/// a failure, for the caller to ask for a new one, not a question to put to
+/// the user here. With nobody to ask, a question is a failure.
+async fn keyboard_interactive<H: client::Handler>(
+    session: &mut client::Handle<H>,
+    user: &str,
+    responder: Option<&KiResponder>,
+    mut auto_password: Option<&str>,
+) -> Result<Outcome, Error> {
+    let mut response = session
+        .authenticate_keyboard_interactive_start(user.to_string(), None)
+        .await
+        .map_err(Error::Ssh)?;
+    // The question the password was given to, while it is the last one asked.
+    let mut answered_with_password: Option<Vec<String>> = None;
+    for _ in 0..MAX_KI_ROUNDS {
+        match response {
+            KeyboardInteractiveAuthResponse::Success => return Ok(Outcome::Success),
+            KeyboardInteractiveAuthResponse::Failure {
+                partial_success: true,
+                remaining_methods,
+            } => return Ok(Outcome::More(remaining_methods)),
+            KeyboardInteractiveAuthResponse::Failure { .. } => return Ok(Outcome::Failed),
+            // No questions (some PAM stacks send one after the last step, or
+            // one carrying only instructions): answer it empty instead of
+            // showing the user a blank dialog.
+            KeyboardInteractiveAuthResponse::InfoRequest { ref prompts, .. }
+                if prompts.is_empty() =>
+            {
+                response = session
+                    .authenticate_keyboard_interactive_respond(Vec::new())
+                    .await
+                    .map_err(Error::Ssh)?;
+            }
+            KeyboardInteractiveAuthResponse::InfoRequest {
+                name,
+                instructions,
+                prompts,
+            } => {
+                let all_hidden = prompts.iter().all(|p| !p.echo);
+                let asked: Vec<String> = prompts.iter().map(|p| p.prompt.clone()).collect();
+                if answered_with_password.take().as_ref() == Some(&asked) {
+                    return Ok(Outcome::Failed);
+                }
+                let answers = match (auto_password.take(), responder) {
+                    (Some(password), _) if all_hidden => {
+                        answered_with_password = Some(asked);
+                        prompts.iter().map(|_| password.to_string()).collect()
                     }
-                    KeyboardInteractiveAuthResponse::InfoRequest {
-                        name,
-                        instructions,
-                        prompts,
-                    } => {
-                        let req = KiRequest {
+                    (_, Some(responder)) => {
+                        (responder)(KiRequest {
                             name,
                             instructions,
                             prompts: prompts
@@ -1048,41 +1211,11 @@ async fn perform_auth(
                                     echo: p.echo,
                                 })
                                 .collect(),
-                        };
-                        let answers = (responder)(req).await;
-                        response = session
-                            .authenticate_keyboard_interactive_respond(answers)
-                            .await
-                            .map_err(Error::Ssh)?;
+                        })
+                        .await
                     }
-                }
-            }
-        }
-        SshAuth::Agent { priority } => agent_auth(session, user, priority).await,
-    }
-}
-
-/// Keyboard-interactive login that answers every hidden prompt with
-/// `password`. Gives up (false) on a visible prompt (an OTP code, a username)
-/// or after a few rounds — those need the interactive dialog.
-async fn password_via_keyboard_interactive(
-    session: &mut client::Handle<SshClientHandler>,
-    user: String,
-    password: &str,
-) -> Result<bool, Error> {
-    let mut response = session
-        .authenticate_keyboard_interactive_start(user, None)
-        .await
-        .map_err(Error::Ssh)?;
-    for _ in 0..4 {
-        match response {
-            KeyboardInteractiveAuthResponse::Success => return Ok(true),
-            KeyboardInteractiveAuthResponse::Failure { .. } => return Ok(false),
-            KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. } => {
-                if prompts.iter().any(|p| p.echo) {
-                    return Ok(false);
-                }
-                let answers = prompts.iter().map(|_| password.to_string()).collect();
+                    (_, None) => return Ok(Outcome::Failed),
+                };
                 response = session
                     .authenticate_keyboard_interactive_respond(answers)
                     .await
@@ -1090,7 +1223,7 @@ async fn password_via_keyboard_interactive(
             }
         }
     }
-    Ok(false)
+    Ok(Outcome::Failed)
 }
 
 async fn open_pty_shell(
@@ -1244,7 +1377,7 @@ async fn agent_auth(
     // Only used on Windows; accepted here so the call site can stay
     // platform-agnostic. `_` to keep clippy quiet on Unix builds.
     _priority: AgentPriority,
-) -> Result<bool, Error> {
+) -> Result<Outcome, Error> {
     let agent = AgentClient::connect_env()
         .await
         .map_err(|e| Error::Agent(format!("no SSH agent available: {e}")))?;
@@ -1256,7 +1389,7 @@ async fn agent_auth(
     session: &mut client::Handle<SshClientHandler>,
     user: String,
     priority: AgentPriority,
-) -> Result<bool, Error> {
+) -> Result<Outcome, Error> {
     // Build the ordered list of agent backends to try based on the user's
     // priority. `*Only` variants skip the fallback entirely so a config error
     // ("I told you to use Pageant only") fails loudly rather than silently
@@ -1271,16 +1404,17 @@ async fn agent_auth(
     let mut errors: Vec<String> = Vec::new();
     for backend in backends {
         match try_windows_backend(*backend, session, user.clone()).await {
-            Ok(true) => return Ok(true),
             // Identities found but server rejected all of them — that's a
             // final verdict for this backend; try the next one in priority
             // because the OTHER agent may hold a key the server accepts.
-            Ok(false) => {
+            Ok(Outcome::Failed) => {
                 errors.push(format!(
                     "{}: no identity accepted by server",
                     backend.label()
                 ));
             }
+            // A key was accepted: logged in, or a second factor to follow.
+            Ok(accepted) => return Ok(accepted),
             Err(e) => errors.push(format!("{}: {e}", backend.label())),
         }
     }
@@ -1312,7 +1446,7 @@ async fn try_windows_backend(
     backend: AgentBackend,
     session: &mut client::Handle<SshClientHandler>,
     user: String,
-) -> Result<bool, Error> {
+) -> Result<Outcome, Error> {
     match backend {
         AgentBackend::OpenSsh => {
             // `$SSH_AUTH_SOCK` is the way Microsoft's port advertises its
@@ -1348,7 +1482,7 @@ async fn run_agent_auth<R>(
     session: &mut client::Handle<SshClientHandler>,
     user: String,
     mut agent: AgentClient<R>,
-) -> Result<bool, Error>
+) -> Result<Outcome, Error>
 where
     R: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send,
 {
@@ -1385,16 +1519,19 @@ where
                 .authenticate_publickey_with(user.clone(), key.clone(), hash_alg, &mut agent)
                 .await
             {
-                Ok(AuthResult::Success) => return Ok(true),
-                // Rejected: try the next hash / identity.
-                Ok(AuthResult::Failure { .. }) => {}
+                Ok(result) => match Outcome::from(result) {
+                    // Rejected: try the next hash / identity.
+                    Outcome::Failed => {}
+                    // Logged in, or accepted with a second factor to follow.
+                    accepted => return Ok(accepted),
+                },
                 // The agent refused to sign (locked, key removed, IPC error):
                 // that identity is unusable, but another may still work.
                 Err(e) => tracing::debug!("agent signing failed for one identity: {e}"),
             }
         }
     }
-    Ok(false)
+    Ok(Outcome::Failed)
 }
 
 #[cfg(test)]
@@ -1589,3 +1726,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "ssh_auth_tests.rs"]
+mod auth_tests;

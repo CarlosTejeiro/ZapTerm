@@ -11,6 +11,15 @@
 
   const current = $derived(queue[0] ?? null)
 
+  // The first field takes the keyboard as each question comes up, so a code
+  // can be typed straight away.
+  let formEl = $state<HTMLFormElement | null>(null)
+  $effect(() => {
+    void current?.interactionId
+    const form = formEl
+    if (current && form) queueMicrotask(() => form.querySelector('input')?.focus())
+  })
+
   let unlisten: UnlistenFn | null = null
 
   onMount(async () => {
@@ -64,12 +73,16 @@
   <div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
     <form
       class="dialog"
+      bind:this={formEl}
       onsubmit={(e) => {
         e.preventDefault()
         submit()
       }}
     >
       <h2 class="title">{current.name || 'Authentication required'}</h2>
+      {#if current.host}
+        <p class="whom">{current.host} asks:</p>
+      {/if}
 
       {#if current.instructions}
         <p class="instructions">{current.instructions}</p>
@@ -128,6 +141,12 @@
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--zx-text);
+    margin: 0;
+  }
+
+  .whom {
+    font-size: 0.8rem;
+    color: var(--zx-text-muted);
     margin: 0;
   }
 

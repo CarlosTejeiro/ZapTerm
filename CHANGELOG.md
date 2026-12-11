@@ -8,6 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.4] - 2026-12-11
+
+### Fixed
+- **SSH logins with a second factor failed** on servers that accept one
+  method and then ask for another (a password, then a one-time code; a key,
+  then a code). ZapTerm read the server's "accepted, now this" as a refusal
+  and gave up with *Authentication failed* — with the code already on its
+  way. Now it carries on, showing each question as the server words it:
+  - With **Password** (typed or from the vault), a **key** or the **SSH
+    agent**: once that is accepted, the server's question for the code is
+    shown in a dialog.
+  - With **Keyboard-interactive**: if the server ends one round of questions
+    and opens another (password in the first, code in the second), the
+    second is asked too.
+  - A saved password is given to a PAM server's "Password:" question once.
+    A hidden question after it (a code) is asked to you; it used to be sent
+    the password again.
+
+### Changed
+- The dialog with the server's questions says which session is asking, and
+  its first field takes the keyboard, so a code can be typed straight away.
+- In the session form, **Keyboard-interactive (2FA / OTP)** is now
+  **Keyboard-interactive (asked every time)**, with a line under the choice
+  saying what each method does about a second factor. A password plus a code
+  no longer needs it: choose Password, and the code is asked for after it.
+
+### Added
+- For testing without a device: `cargo run -p core-transport --example
+  two_factor_server` starts a throw-away SSH server on 127.0.0.1:2222 that
+  asks for a password and then a code (and three other variants).
+
 ## [1.9.3] - 2026-11-30
 
 ### Fixed

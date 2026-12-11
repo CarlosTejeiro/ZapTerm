@@ -69,7 +69,12 @@ notebooks).
 
 ## 3. Connecting & authentication
 
-- **SSH auth**: password, public key, SSH agent, or keyboard-interactive (2FA).
+- **SSH auth**: password, public key, SSH agent, or keyboard-interactive (the
+  server asks its questions on every connection).
+- **Two-factor logins**: when a server accepts the password, the key or the
+  agent and then asks for a one-time code, however it is delivered, ZapTerm
+  shows the server's question in a dialog. Choose the method of the first factor — Password with
+  a saved password, for example — not keyboard-interactive.
 - **Use a saved credential (vault)**: in the session dialog, pick a vault entry
   instead of typing a password. The session then logs in with the **entry's
   user and password**: both fields are shown locked, and changing either in the
