@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
-## [1.9.4] - 2026-12-11
+## [1.9.5] - 2026-12-11
 
 ### Fixed
 - **SSH logins with a second factor failed** on servers that accept one
@@ -38,6 +38,26 @@ ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 - For testing without a device: `cargo run -p core-transport --example
   two_factor_server` starts a throw-away SSH server on 127.0.0.1:2222 that
   asks for a password and then a code (and three other variants).
+
+## [1.9.4] - 2026-12-11
+
+### Security
+- **`p521` updated to 0.14.1** (with `ecdsa` 0.17.1), for
+  [RUSTSEC-2026-0662](https://rustsec.org/advisories/RUSTSEC-2026-0662): with
+  the previous versions, signing a long pre-computed hash with a P-521 ECDSA
+  key could reveal the key. ZapTerm uses the library to log in with
+  `ecdsa-sha2-nistp521` key files. It signs the ordinary way (the message is
+  hashed with SHA-512 first), which the advisory says is not affected and
+  needs no new key; the update removes the fault all the same.
+- **`serde_json` updated to 1.0.157**, for
+  [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649),
+  [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650) and
+  [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659):
+  specially crafted JSON could get past a validation, use up the stack (a
+  crash) or produce a malformed error text. ZapTerm reads JSON from its own
+  files, from files you import, from a notebook or assistant you connected
+  and from GitHub's list of releases.
+
 
 ## [1.9.3] - 2026-11-30
 
