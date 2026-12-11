@@ -36,6 +36,8 @@ export interface KiPrompt {
 // Payload of the `ssh-ki-prompt` Tauri event.
 export interface KiPromptEvent {
   interactionId: string
+  /** Who is asking: the saved session's name, or `user@host`. */
+  host?: string
   name: string
   instructions: string
   prompts: KiPrompt[]

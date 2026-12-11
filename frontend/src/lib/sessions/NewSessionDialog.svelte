@@ -644,9 +644,18 @@
         <select bind:value={authType}>
           <option value="password">Password</option>
           <option value="key">Private key file</option>
-          <option value="keyboard-interactive">Keyboard-interactive (2FA / OTP)</option>
+          <option value="keyboard-interactive">Keyboard-interactive (asked every time)</option>
           <option value="agent">SSH agent</option>
         </select>
+        <span class="auth-note">
+          {#if authType === 'keyboard-interactive'}
+            The server's questions (password, code…) are asked on every connection; nothing is
+            saved. With a password or a key plus a code, choose that method: the code is asked for
+            after it.
+          {:else}
+            A second factor (a code), if the server asks for one, is requested when you connect.
+          {/if}
+        </span>
       </label>
       {#if authType === 'password'}
         {#if vaultEntries.length > 0}
@@ -1331,6 +1340,12 @@
   input:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+  }
+  .auth-note {
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--zx-text-muted);
   }
   .from-vault {
     font-size: 0.7rem;

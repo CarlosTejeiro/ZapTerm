@@ -81,10 +81,17 @@
       <select bind:value={authType}>
         <option value="password">Password</option>
         <option value="key">Private key file</option>
-        <option value="keyboard-interactive">Keyboard-interactive (2FA / OTP)</option>
+        <option value="keyboard-interactive">Keyboard-interactive (asked every time)</option>
         <option value="agent">SSH agent</option>
       </select>
     </label>
+    <p class="auth-note">
+      {#if authType === 'keyboard-interactive'}
+        The server's questions (password, code…) are asked in a dialog.
+      {:else}
+        A second factor (a code), if the server asks for one, is requested after this.
+      {/if}
+    </p>
 
     {#if authType === 'password'}
       <label class="field">
@@ -189,6 +196,13 @@
   .field select:focus-visible {
     border-color: var(--zx-accent);
     box-shadow: var(--zx-ring);
+  }
+
+  .auth-note {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--zx-text-muted);
+    margin: 0;
   }
 
   .error {

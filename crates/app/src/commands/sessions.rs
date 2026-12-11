@@ -629,6 +629,8 @@ pub enum AuthMethodArg {
 struct KiPromptPayload {
     #[serde(rename = "interactionId")]
     interaction_id: String,
+    /// Who is asking: the saved session's name, or `user@host`.
+    host: String,
     name: String,
     instructions: String,
     prompts: Vec<core_transport::KiPrompt>,
@@ -640,10 +642,12 @@ struct KiPromptPayload {
 fn build_ki_responder(
     app: AppHandle,
     ki_pending: crate::state::KiPending,
+    whom: String,
 ) -> core_transport::KiResponder {
     Arc::new(move |req: core_transport::KiRequest| {
         let app = app.clone();
         let ki_pending = Arc::clone(&ki_pending);
+        let whom = whom.clone();
         Box::pin(async move {
             let interaction_id = Uuid::new_v4().to_string();
             let (tx, rx) = tokio::sync::oneshot::channel::<Vec<String>>();
@@ -655,6 +659,7 @@ fn build_ki_responder(
                 "ssh-ki-prompt",
                 KiPromptPayload {
                     interaction_id: interaction_id.clone(),
+                    host: whom,
                     name: req.name,
                     instructions: req.instructions,
                     prompts: req.prompts,
@@ -679,8 +684,9 @@ fn build_ssh_auth(
     app: &AppHandle,
     ki_pending: &crate::state::KiPending,
     state: &AppState,
+    whom: &str,
 ) -> Result<core_transport::SshAuth, AppError> {
-    Ok(match arg {
+    let auth = match arg {
         AuthMethodArg::Password { password } => core_transport::SshAuth::Password(password),
         AuthMethodArg::Key {
             key_path,
@@ -690,7 +696,7 @@ fn build_ssh_auth(
             passphrase,
         },
         AuthMethodArg::KeyboardInteractive => core_transport::SshAuth::KeyboardInteractive {
-            responder: build_ki_responder(app.clone(), Arc::clone(ki_pending)),
+            responder: build_ki_responder(app.clone(), Arc::clone(ki_pending), whom.to_string()),
         },
         AuthMethodArg::Agent => core_transport::SshAuth::Agent {
             priority: read_agent_priority(state),
@@ -714,7 +720,24 @@ fn build_ssh_auth(
                 })?;
             core_transport::SshAuth::Password(secret)
         }
-    })
+    };
+    Ok(with_second_factor(auth, app, ki_pending, whom))
+}
+
+/// `auth`, able to answer what the server asks for after accepting it: a
+/// second factor (password + SMS code, key + OTP…) is shown to the user in
+/// the same dialog keyboard-interactive uses.
+fn with_second_factor(
+    auth: core_transport::SshAuth,
+    app: &AppHandle,
+    ki_pending: &crate::state::KiPending,
+    whom: &str,
+) -> core_transport::SshAuth {
+    auth.then_interactive(build_ki_responder(
+        app.clone(),
+        Arc::clone(ki_pending),
+        whom.to_string(),
+    ))
 }
 
 /// Read the persisted `ssh.agent_priority` setting and resolve to an enum.
@@ -802,7 +825,13 @@ pub async fn open_ssh_session(
 ) -> Result<String, AppError> {
     let session_id = Uuid::new_v4().to_string();
 
-    let auth = build_ssh_auth(auth, &app, &state.ki_pending, &state)?;
+    let auth = build_ssh_auth(
+        auth,
+        &app,
+        &state.ki_pending,
+        &state,
+        &format!("{user}@{host}"),
+    )?;
     let mut transport = core_transport::SshTransport::open_shell(
         host.clone(),
         port,
@@ -1648,7 +1677,7 @@ fn resolve_ssh_auth_for_session(
         })
     };
 
-    Ok(match session.auth_method.as_deref() {
+    let auth = match session.auth_method.as_deref() {
         Some("key") => {
             let opts: serde_json::Value =
                 serde_json::from_str(&session.options_json).unwrap_or(serde_json::json!({}));
@@ -1665,13 +1694,23 @@ fn resolve_ssh_auth_for_session(
             priority: read_agent_priority(state),
         },
         Some("keyboard-interactive") => core_transport::SshAuth::KeyboardInteractive {
-            responder: build_ki_responder(app.clone(), Arc::clone(&state.ki_pending)),
+            responder: build_ki_responder(
+                app.clone(),
+                Arc::clone(&state.ki_pending),
+                session.name.clone(),
+            ),
         },
         // None / "password" — legacy behaviour.
         _ => core_transport::SshAuth::Password(
             lookup_secret(true).ok_or_else(|| AppError::Internal("missing credential".into()))?,
         ),
-    })
+    };
+    Ok(with_second_factor(
+        auth,
+        app,
+        &state.ki_pending,
+        &session.name,
+    ))
 }
 
 /// Persist the user-typed password for `saved_session_id`.
