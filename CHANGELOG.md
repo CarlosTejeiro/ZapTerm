@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.6] - 2026-12-12
+
+### Added
+- **Two more dark themes**, in the manner of Midnight: surfaces close to
+  neutral and one accent colour.
+  - **Obsidian**: darker than Midnight. Near-black chrome, a pure black
+    terminal and a violet accent.
+  - **Graphite**: softer than Midnight. Slate grey with a mint accent.
+
+  Both are under **View**, in the command palette and in the theme button's
+  cycle, after Midnight. Aurora and Ember are still there.
+
 ## [1.9.5] - 2026-12-11
 
 ### Fixed

@@ -74,8 +74,11 @@ export interface PylonTheme {
 }
 
 /* ---------------------------------------------------------------------------
- * The 5 bundled themes: two light (Parchment, Porcelain) and three dark with
- * distinct characters (Midnight, Aurora, Ember). Except for Parchment, which
+ * The 7 bundled themes: two light (Parchment, Porcelain) and five dark with
+ * distinct characters (Midnight, Obsidian, Graphite, Aurora, Ember). Midnight,
+ * Obsidian and Graphite keep their surfaces close to neutral and carry their
+ * character in one accent; Aurora and Ember tint the surfaces themselves.
+ * Except for Parchment, which
  * keeps its soft, low-contrast chrome, they use three clearly separated
  * surface levels — appBg/bodyBg (content), tabBarBg (one step towards the
  * sidebar), sidebarBg/titlebarBg/statusbarBg (frame) — and tabActiveBg is
@@ -285,7 +288,133 @@ export const midnight: PylonTheme = {
   windowShadow: '0 24px 70px rgba(0,0,0,.5)',
 }
 
-// ── 4 · Aurora — deep indigo with teal and pink ────────────────────────────
+// ── 4 · Obsidian — near black, violet accent (darker than Midnight) ────────
+export const obsidian: PylonTheme = {
+  name: 'obsidian',
+  fontUi,
+  fontMono,
+
+  appBg: '#050609',
+  bodyBg: '#050609',
+  sidebarBg: '#0d0f14',
+  titlebarBg: '#0d0f14',
+  statusbarBg: '#0d0f14',
+  tabBarBg: '#090a0e',
+
+  tabActiveBg: '#171a22',
+
+  accent: '#9d8cff',
+  accent2: '#f2a65a',
+  onAccent: '#0e0a24',
+  itemHoverBg: 'rgba(205,210,255,0.06)',
+  itemActiveBg: activeMix('#9d8cff'),
+  itemActiveBorder: '#9d8cff',
+
+  textPrimary: '#eef0f6',
+  textMuted: '#a0a6b6',
+  textDim: '#727888',
+
+  border: 'rgba(205,210,255,0.14)',
+  radius: '7px',
+
+  ok: '#5fb784',
+  warn: '#d8b16a',
+  err: '#e07474',
+
+  terminal: {
+    bg: '#000000',
+    fg: '#d5d9e3',
+    cursor: '#b3a7f7',
+    dim: '#5b6173',
+    ok: '#66bb8a',
+    warn: '#d8b16a',
+    err: '#e07474',
+    black: '#14161c',
+    red: '#e07474',
+    green: '#66bb8a',
+    yellow: '#d8b16a',
+    blue: '#7f9ee0',
+    magenta: '#b59cf0',
+    cyan: '#6fd0d8',
+    white: '#eceff5',
+    brightBlack: '#5b6173',
+    brightRed: '#e98c8c',
+    brightGreen: '#7ecca0',
+    brightYellow: '#e2c184',
+    brightBlue: '#99b3ea',
+    brightMagenta: '#c8b4f5',
+    brightCyan: '#8adde3',
+    brightWhite: '#ffffff',
+  },
+
+  glows: false,
+  windowShadow: '0 24px 70px rgba(0,0,0,.6)',
+}
+
+// ── 5 · Graphite — neutral slate grey, mint accent (softer than Midnight) ──
+export const graphite: PylonTheme = {
+  name: 'graphite',
+  fontUi,
+  fontMono,
+
+  appBg: '#1a1d22',
+  bodyBg: '#1a1d22',
+  sidebarBg: '#23272e',
+  titlebarBg: '#23272e',
+  statusbarBg: '#23272e',
+  tabBarBg: '#1e2127',
+
+  tabActiveBg: '#2e333c',
+
+  accent: '#4fd1b5',
+  accent2: '#ff9a76',
+  onAccent: '#06201a',
+  itemHoverBg: 'rgba(215,225,240,0.07)',
+  itemActiveBg: activeMix('#4fd1b5'),
+  itemActiveBorder: '#4fd1b5',
+
+  textPrimary: '#eceff3',
+  textMuted: '#aab2be',
+  textDim: '#7e8794',
+
+  border: 'rgba(215,225,240,0.16)',
+  radius: '7px',
+
+  ok: '#63bd8a',
+  warn: '#d8b16a',
+  err: '#e27a7a',
+
+  terminal: {
+    bg: '#14161a',
+    fg: '#d4d9e0',
+    cursor: '#7fdcc6',
+    dim: '#667080',
+    ok: '#63bd8a',
+    warn: '#d8b16a',
+    err: '#e27a7a',
+    black: '#22252b',
+    red: '#e27a7a',
+    green: '#63bd8a',
+    yellow: '#d8b16a',
+    blue: '#7fa6d8',
+    magenta: '#b89ad6',
+    cyan: '#69cfc4',
+    white: '#eceff3',
+    brightBlack: '#667080',
+    brightRed: '#ea9292',
+    brightGreen: '#7ccd9f',
+    brightYellow: '#e2c184',
+    brightBlue: '#98b9e3',
+    brightMagenta: '#c9afe2',
+    brightCyan: '#85dcd2',
+    brightWhite: '#ffffff',
+  },
+
+  glows: false,
+  windowShadow: '0 24px 70px rgba(0,0,0,.45)',
+}
+
+// ── 6 · Aurora — deep indigo with teal and pink ────────────────────────────
 export const aurora: PylonTheme = {
   name: 'aurora',
   fontUi,
@@ -348,7 +477,7 @@ export const aurora: PylonTheme = {
   windowShadow: '0 24px 70px rgba(0,0,0,.5)',
 }
 
-// ── 5 · Ember — warm dark, vivid orange ────────────────────────────────────
+// ── 7 · Ember — warm dark, vivid orange ────────────────────────────────────
 export const ember: PylonTheme = {
   name: 'ember',
   fontUi,
@@ -415,6 +544,8 @@ export const themes: Record<string, PylonTheme> = {
   parchment,
   porcelain,
   midnight,
+  obsidian,
+  graphite,
   aurora,
   ember,
 }
@@ -432,6 +563,8 @@ export const themeLabels: Record<string, string> = {
   parchment: 'Parchment',
   porcelain: 'Porcelain',
   midnight: 'Midnight',
+  obsidian: 'Obsidian',
+  graphite: 'Graphite',
   aurora: 'Aurora',
   ember: 'Ember',
 }
