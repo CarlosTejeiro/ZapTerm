@@ -65,7 +65,7 @@
     onBulkAdd,
     onCommandList,
     onTunnelsManager,
-    themeName = 'parchment',
+    themeName = 'midnight',
   }: Props = $props()
 
   const win = getCurrentWindow()

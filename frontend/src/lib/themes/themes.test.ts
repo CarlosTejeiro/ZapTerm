@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorSchemeFor, themeLabels, themes } from './index'
+import { colorSchemeFor, defaultTheme, themeAliases, themeLabels, themes } from './index'
 
 /** Relative luminance (WCAG) of a `#rrggbb` colour. */
 function luminance(hex: string): number {
@@ -27,6 +27,27 @@ describe('bundled themes', () => {
     expect(Object.keys(themeLabels).sort()).toEqual(Object.keys(themes).sort())
   })
 
+  it('open with Midnight, the default, and list the dark ones first', () => {
+    expect(defaultTheme.name).toBe('midnight')
+    expect(Object.keys(themes)).toEqual([
+      'midnight',
+      'obsidian',
+      'graphite',
+      'copper',
+      'dusk',
+      'parchment',
+      'porcelain',
+    ])
+    expect(Object.keys(themeLabels)).toEqual(Object.keys(themes))
+  })
+
+  it('send every renamed or removed theme to one that exists', () => {
+    for (const [old, now] of Object.entries(themeAliases)) {
+      expect(themes[old], old).toBeUndefined()
+      expect(themes[now], `${old} → ${now}`).toBeDefined()
+    }
+  })
+
   it('follow the shared recipes', () => {
     for (const [key, t] of all) {
       expect(t.itemActiveBg, key).toContain(t.accent)
@@ -50,7 +71,7 @@ describe('bundled themes', () => {
     const l = (name: string) => luminance(themes[name]!.appBg)
     expect(l('obsidian')).toBeLessThan(l('midnight'))
     expect(l('midnight')).toBeLessThan(l('graphite'))
-    for (const name of ['midnight', 'obsidian', 'graphite', 'aurora', 'ember'])
+    for (const name of ['midnight', 'obsidian', 'graphite', 'copper', 'dusk'])
       expect(colorSchemeFor(themes[name]!.appBg), name).toBe('dark')
   })
 })

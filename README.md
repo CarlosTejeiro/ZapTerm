@@ -123,7 +123,7 @@ The little things that add up across a long day:
 
 ### Make it yours
 
-- **7 full themes** — Parchment and Porcelain (light), Midnight, Obsidian, Graphite, Aurora and Ember (dark) — each
+- **7 full themes** — Midnight (the default), Obsidian, Graphite, Copper and Dusk (dark), Parchment and Porcelain (light) — each
   restyling both the UI chrome and the terminal ANSI palette, with bundled
   Geist / JetBrains Mono / Cascadia Code fonts.
 - **Customizable shortcuts** for every action (**Settings → Shortcuts**).

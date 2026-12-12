@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.7] - 2026-12-12
+
+### Changed
+- **Midnight is the default theme**, instead of Parchment. If you never
+  picked a theme, ZapTerm opens in Midnight after this update; a theme you
+  chose under **View** stays as it is, and Parchment is still there.
+- **Copper and Dusk replace Ember and Aurora.** Both follow Midnight's
+  recipe: surfaces close to neutral and one accent colour.
+  - **Copper**: warm charcoal with an amber accent.
+  - **Dusk**: plum grey with a rose accent.
+
+  If you were using Ember you now get Copper, and Aurora becomes Dusk; a
+  backup or a sync that carries one of the old names is read the same way.
+  The **View** menu lists the dark themes first: Midnight, Obsidian,
+  Graphite, Copper, Dusk, then Parchment and Porcelain.
+
 ## [1.9.6] - 2026-12-12
 
 ### Added

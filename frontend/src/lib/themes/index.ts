@@ -74,10 +74,10 @@ export interface PylonTheme {
 }
 
 /* ---------------------------------------------------------------------------
- * The 7 bundled themes: two light (Parchment, Porcelain) and five dark with
- * distinct characters (Midnight, Obsidian, Graphite, Aurora, Ember). Midnight,
- * Obsidian and Graphite keep their surfaces close to neutral and carry their
- * character in one accent; Aurora and Ember tint the surfaces themselves.
+ * The 7 bundled themes: two light (Parchment, Porcelain) and five dark
+ * (Midnight, the default, then Obsidian, Graphite, Copper and Dusk). The dark
+ * ones keep their surfaces close to neutral and carry their character in one
+ * accent colour: blue, violet, mint, amber and rose.
  * Except for Parchment, which
  * keeps its soft, low-contrast chrome, they use three clearly separated
  * surface levels — appBg/bodyBg (content), tabBarBg (one step towards the
@@ -414,61 +414,124 @@ export const graphite: PylonTheme = {
   windowShadow: '0 24px 70px rgba(0,0,0,.45)',
 }
 
-// ── 6 · Aurora — deep indigo with teal and pink ────────────────────────────
-export const aurora: PylonTheme = {
-  name: 'aurora',
+// ── 6 · Copper — warm charcoal, amber accent ───────────────────────────────
+export const copper: PylonTheme = {
+  name: 'copper',
   fontUi,
   fontMono,
 
-  appBg: '#17122b',
-  bodyBg: '#17122b',
-  sidebarBg: '#211a3c',
-  titlebarBg: '#211a3c',
-  statusbarBg: '#211a3c',
-  tabBarBg: '#1b1533',
+  appBg: '#141210',
+  bodyBg: '#141210',
+  sidebarBg: '#1e1b18',
+  titlebarBg: '#1e1b18',
+  statusbarBg: '#1e1b18',
+  tabBarBg: '#181614',
 
-  tabActiveBg: '#2c2350',
+  tabActiveBg: '#2a2622',
 
-  accent: '#2fe0c0',
-  accent2: '#ff5fa8',
-  onAccent: '#0c1f1b',
-  itemHoverBg: 'rgba(205,185,255,0.08)',
-  itemActiveBg: activeMix('#2fe0c0'),
-  itemActiveBorder: '#2fe0c0',
+  accent: '#f0a04b',
+  accent2: '#6fc3d0',
+  onAccent: '#241405',
+  itemHoverBg: 'rgba(255,228,200,0.07)',
+  itemActiveBg: activeMix('#f0a04b'),
+  itemActiveBorder: '#f0a04b',
 
-  textPrimary: '#f1ecff',
-  textMuted: '#b6acd9',
-  textDim: '#8a7fb5',
+  textPrimary: '#f3eee8',
+  textMuted: '#b9ad9f',
+  textDim: '#887d71',
 
-  border: 'rgba(205,185,255,0.2)',
+  border: 'rgba(255,228,200,0.16)',
   radius: '7px',
 
   ok: '#6fbf8d',
-  warn: '#d4a85a',
-  err: '#e07b8a',
+  warn: '#d8b16a',
+  err: '#e2776b',
 
   terminal: {
-    bg: '#100c1f',
-    fg: '#dcd8e8',
-    cursor: '#b3a7f7',
-    dim: '#6d638f',
+    bg: '#0e0c0a',
+    fg: '#ddd6cc',
+    cursor: '#f0b673',
+    dim: '#6f665b',
+    ok: '#7dbb82',
+    warn: '#d8b15e',
+    err: '#e2776b',
+    black: '#1d1a16',
+    red: '#e2776b',
+    green: '#7dbb82',
+    yellow: '#d8b15e',
+    blue: '#7fa3c8',
+    magenta: '#c493b0',
+    cyan: '#7fc4c2',
+    white: '#f1ebe1',
+    brightBlack: '#6f665b',
+    brightRed: '#ea8f85',
+    brightGreen: '#93cc97',
+    brightYellow: '#e2c178',
+    brightBlue: '#98b7d6',
+    brightMagenta: '#d3a9c2',
+    brightCyan: '#97d3d1',
+    brightWhite: '#fbf7ee',
+  },
+
+  glows: false,
+  windowShadow: '0 24px 70px rgba(0,0,0,.5)',
+}
+
+// ── 7 · Dusk — plum grey, rose accent ──────────────────────────────────────
+export const dusk: PylonTheme = {
+  name: 'dusk',
+  fontUi,
+  fontMono,
+
+  appBg: '#15131a',
+  bodyBg: '#15131a',
+  sidebarBg: '#1f1c26',
+  titlebarBg: '#1f1c26',
+  statusbarBg: '#1f1c26',
+  tabBarBg: '#191720',
+
+  tabActiveBg: '#2b2735',
+
+  accent: '#ef8fb8',
+  accent2: '#e8c170',
+  onAccent: '#2c0d1c',
+  itemHoverBg: 'rgba(232,218,255,0.07)',
+  itemActiveBg: activeMix('#ef8fb8'),
+  itemActiveBorder: '#ef8fb8',
+
+  textPrimary: '#f1eef6',
+  textMuted: '#b4adc3',
+  textDim: '#847d95',
+
+  border: 'rgba(232,218,255,0.16)',
+  radius: '7px',
+
+  ok: '#6fbf8d',
+  warn: '#d8b16a',
+  err: '#e56b6b',
+
+  terminal: {
+    bg: '#0f0d13',
+    fg: '#dad6e2',
+    cursor: '#f2a8c8',
+    dim: '#696279',
     ok: '#6fbf8d',
     warn: '#d8b16a',
-    err: '#e07b8a',
-    black: '#1b1825',
-    red: '#e07b8a',
+    err: '#e56b6b',
+    black: '#1c1923',
+    red: '#e56b6b',
     green: '#6fbf8d',
     yellow: '#d8b16a',
     blue: '#8a9de8',
-    magenta: '#c9a3e8',
+    magenta: '#d79be0',
     cyan: '#7fd0ce',
-    white: '#f0edf8',
-    brightBlack: '#6d638f',
-    brightRed: '#ea93a0',
+    white: '#f0edf6',
+    brightBlack: '#696279',
+    brightRed: '#ec8787',
     brightGreen: '#86cda1',
     brightYellow: '#e2c184',
     brightBlue: '#a2b2ef',
-    brightMagenta: '#d7b8f0',
+    brightMagenta: '#e2b2e9',
     brightCyan: '#96dcda',
     brightWhite: '#ffffff',
   },
@@ -477,96 +540,40 @@ export const aurora: PylonTheme = {
   windowShadow: '0 24px 70px rgba(0,0,0,.5)',
 }
 
-// ── 7 · Ember — warm dark, vivid orange ────────────────────────────────────
-export const ember: PylonTheme = {
-  name: 'ember',
-  fontUi,
-  fontMono,
-
-  appBg: '#1a1410',
-  bodyBg: '#1a1410',
-  sidebarBg: '#271e17',
-  titlebarBg: '#271e17',
-  statusbarBg: '#271e17',
-  tabBarBg: '#1f1813',
-
-  tabActiveBg: '#33281f',
-
-  accent: '#ff8a3d',
-  accent2: '#ffd166',
-  onAccent: '#1f1206',
-  itemHoverBg: 'rgba(255,205,160,0.07)',
-  itemActiveBg: activeMix('#ff8a3d'),
-  itemActiveBorder: '#ff8a3d',
-
-  textPrimary: '#f7ede2',
-  textMuted: '#c4af9a',
-  textDim: '#917d69',
-
-  border: 'rgba(255,205,160,0.18)',
-  radius: '7px',
-
-  ok: '#6fbf8d',
-  warn: '#d8b16a',
-  err: '#e07b6d',
-
-  terminal: {
-    bg: '#120d09',
-    fg: '#ddd5c4',
-    cursor: '#cf8a46',
-    dim: '#746a58',
-    ok: '#7dbb82',
-    warn: '#d8a85e',
-    err: '#e07b6d',
-    black: '#1f1b15',
-    red: '#e07b6d',
-    green: '#7dbb82',
-    yellow: '#d8b75e',
-    blue: '#7a9ab8',
-    magenta: '#c490a8',
-    cyan: '#8fb8b7',
-    white: '#f2ecdf',
-    brightBlack: '#746a58',
-    brightRed: '#ea9285',
-    brightGreen: '#93cc97',
-    brightYellow: '#e2c678',
-    brightBlue: '#92aec8',
-    brightMagenta: '#d3a6bb',
-    brightCyan: '#a5c8c7',
-    brightWhite: '#fbf7ee',
-  },
-
-  glows: false,
-  windowShadow: '0 24px 70px rgba(0,0,0,.5)',
-}
-
 export const themes: Record<string, PylonTheme> = {
-  parchment,
-  porcelain,
   midnight,
   obsidian,
   graphite,
-  aurora,
-  ember,
+  copper,
+  dusk,
+  parchment,
+  porcelain,
 }
 
-/** Themes renamed in 0.29.0 → their replacement, so a saved choice keeps a
- *  similar look instead of falling back to the default. */
+/** The theme of an install that has not chosen one. */
+export const defaultTheme: PylonTheme = midnight
+
+/** Themes that were renamed or removed → the one closest to them, so a saved
+ *  choice keeps a similar look instead of falling back to the default.
+ *  0.29.0 renamed Fjord, Nocturne and Oxide; 1.9.7 replaced Aurora with Dusk
+ *  and Ember with Copper. */
 export const themeAliases: Record<string, string> = {
   fjord: 'midnight',
-  nocturne: 'aurora',
-  oxide: 'ember',
+  nocturne: 'dusk',
+  oxide: 'copper',
+  aurora: 'dusk',
+  ember: 'copper',
 }
 
 /** Display labels for menus / palette / about, keyed like `themes`. */
 export const themeLabels: Record<string, string> = {
-  parchment: 'Parchment',
-  porcelain: 'Porcelain',
   midnight: 'Midnight',
   obsidian: 'Obsidian',
   graphite: 'Graphite',
-  aurora: 'Aurora',
-  ember: 'Ember',
+  copper: 'Copper',
+  dusk: 'Dusk',
+  parchment: 'Parchment',
+  porcelain: 'Porcelain',
 }
 
 /** 'dark' or 'light' for a `#rrggbb` background, by its relative luminance

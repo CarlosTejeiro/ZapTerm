@@ -8,7 +8,7 @@
  * Global design tokens.
  *
  * The `--zx-*` color/font tokens below are FALLBACKS mirroring the default
- * theme (Parchment). At runtime App.svelte overrides them on the document root
+ * theme (Midnight). At runtime App.svelte overrides them on the document root
  * with the active theme's values — so dialogs/overlays that render outside the
  * prop-threaded layout tree stay theme-aware via `var(--zx-…)`. Keeping the
  * fallbacks here means no flash of unthemed chrome on first paint, and graceful
@@ -17,33 +17,33 @@
  * The spacing scale (base-8) and focus ring are static and only defined here.
  * ------------------------------------------------------------------------- */
 :root {
-  /* Color/font fallbacks — mirror `parchment` in src/lib/themes/index.ts. */
-  --zx-app-bg: #f7f4ed;
-  --zx-body-bg: #f7f4ed;
-  --zx-surface: #efebdf;
-  --zx-surface-2: #efebdf;
-  --zx-text: #2c2924;
-  --zx-text-muted: #6c6354;
-  --zx-text-dim: #887d69;
-  --zx-accent: #564ca0;
-  --zx-accent-2: #b3793a;
-  --zx-on-accent: #faf8f3;
-  --zx-border: rgba(82, 68, 40, 0.16);
+  /* Color/font fallbacks — mirror `midnight` in src/lib/themes/index.ts. */
+  --zx-app-bg: #0b0f15;
+  --zx-body-bg: #0b0f15;
+  --zx-surface: #131a23;
+  --zx-surface-2: #131a23;
+  --zx-text: #f2f5f9;
+  --zx-text-muted: #a9b5c3;
+  --zx-text-dim: #7b8796;
+  --zx-accent: #4aa3ff;
+  --zx-accent-2: #ffb347;
+  --zx-on-accent: #06111f;
+  --zx-border: rgba(190, 215, 255, 0.18);
   --zx-radius: 7px;
-  --zx-hover-bg: rgba(82, 68, 40, 0.06);
-  --zx-active-bg: color-mix(in srgb, #564ca0 10%, transparent);
-  --zx-active-border: #564ca0;
-  --zx-ok: #3b885b;
-  --zx-warn: #a77924;
-  --zx-err: #b13a3a;
+  --zx-hover-bg: rgba(190, 215, 255, 0.07);
+  --zx-active-bg: color-mix(in srgb, #4aa3ff 10%, transparent);
+  --zx-active-border: #4aa3ff;
+  --zx-ok: #5fb784;
+  --zx-warn: #d8b16a;
+  --zx-err: #e07474;
   --zx-font-ui: 'Geist Variable', 'Geist', 'SF Pro Text', system-ui, sans-serif;
   --zx-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-  --zx-shadow: 0 24px 70px rgba(0, 0, 0, 0.15);
-  --zx-term-bg: #20212b;
-  --zx-term-fg: #d6d8e0;
-  --zx-term-dim: #70748e;
-  --zx-term-ok: #5fb784;
-  --zx-term-warn: #d8a85e;
+  --zx-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --zx-term-bg: #080b10;
+  --zx-term-fg: #d3dce6;
+  --zx-term-dim: #5c6d81;
+  --zx-term-ok: #66bb8a;
+  --zx-term-warn: #d8b16a;
   --zx-term-err: #e07474;
 
   /* Spacing scale (base-8). */
