@@ -11,9 +11,9 @@ ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 ## [1.9.7] - 2026-12-12
 
 ### Changed
-- **Midnight is the default theme.** A new install opens in Midnight instead
-  of Parchment. An install already in use keeps what it shows today: if you
-  never picked a theme, you stay on Parchment.
+- **Midnight is the default theme**, instead of Parchment. If you never
+  picked a theme, ZapTerm opens in Midnight after this update; a theme you
+  chose under **View** stays as it is, and Parchment is still there.
 - **Copper and Dusk replace Ember and Aurora.** Both follow Midnight's
   recipe: surfaces close to neutral and one accent colour.
   - **Copper**: warm charcoal with an amber accent.
