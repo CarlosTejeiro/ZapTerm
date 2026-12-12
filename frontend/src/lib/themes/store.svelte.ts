@@ -1,15 +1,15 @@
 import { setSetting } from '$lib/bridge/commands'
-import { parchment, themeAliases, themes } from './index'
+import { defaultTheme, themeAliases, themes } from './index'
 import type { PylonTheme } from './index'
 
-let active = $state<PylonTheme>(parchment)
+let active = $state<PylonTheme>(defaultTheme)
 
 export function getTheme(): PylonTheme {
   return active
 }
 
 /** In-memory switch only — also what `loadSettings` uses to restore the
- *  persisted choice at boot. A renamed theme maps to its replacement
+ *  persisted choice at boot. A renamed or removed theme maps to its replacement
  *  (`themeAliases`); an unknown name is ignored, so the app falls back to the
  *  default instead of breaking. */
 export function setTheme(name: string) {

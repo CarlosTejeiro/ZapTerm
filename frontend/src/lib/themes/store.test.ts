@@ -11,13 +11,23 @@ beforeAll(async () => {
 })
 
 describe('theme store', () => {
-  it('maps the themes renamed in 0.29.0 to their replacement', () => {
+  it('starts on Midnight, the default', () => {
+    expect(store.getTheme().name).toBe('midnight')
+  })
+
+  it('maps a renamed or removed theme to the one closest to it', () => {
     store.setTheme('fjord')
     expect(store.getTheme().name).toBe('midnight')
-    store.setTheme('nocturne')
-    expect(store.getTheme().name).toBe('aurora')
-    store.setTheme('oxide')
-    expect(store.getTheme().name).toBe('ember')
+    for (const old of ['nocturne', 'aurora']) {
+      store.setTheme('porcelain')
+      store.setTheme(old)
+      expect(store.getTheme().name, old).toBe('dusk')
+    }
+    for (const old of ['oxide', 'ember']) {
+      store.setTheme('porcelain')
+      store.setTheme(old)
+      expect(store.getTheme().name, old).toBe('copper')
+    }
   })
 
   it('keeps the current theme for an unknown name', () => {

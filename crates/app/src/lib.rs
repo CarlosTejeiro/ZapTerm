@@ -152,8 +152,12 @@ pub fn run() {
             core_hints::catalog::init(Some(catalogs_dir.clone()));
             let hint_watcher = hint_watcher::spawn(app.handle().clone(), catalogs_dir);
 
+            // Asked before the database is opened (which creates it): an
+            // install already in use keeps the look it had.
+            let existing_install = db_path.exists();
             let db = core_persistence::Database::open(&db_path)
                 .map_err(|e| format!("DB init failed: {e}"))?;
+            commands::settings::settle_theme(&db, existing_install);
 
             // Push the persisted SSH keepalive interval into core-transport
             // before any session can be opened.

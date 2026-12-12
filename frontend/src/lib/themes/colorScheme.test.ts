@@ -6,8 +6,8 @@ describe('colorSchemeFor', () => {
     expect(colorSchemeFor(themes.parchment!.appBg)).toBe('light')
     expect(colorSchemeFor(themes.porcelain!.appBg)).toBe('light')
     expect(colorSchemeFor(themes.midnight!.appBg)).toBe('dark')
-    expect(colorSchemeFor(themes.aurora!.appBg)).toBe('dark')
-    expect(colorSchemeFor(themes.ember!.appBg)).toBe('dark')
+    expect(colorSchemeFor(themes.copper!.appBg)).toBe('dark')
+    expect(colorSchemeFor(themes.dusk!.appBg)).toBe('dark')
   })
 
   it('falls back to light for colors it cannot parse', () => {

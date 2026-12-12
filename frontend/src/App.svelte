@@ -2,7 +2,7 @@
   import { errorText } from '$lib/bridge/errors'
   import { onMount, tick } from 'svelte'
   import { getTheme, applyTheme } from '$lib/themes/store.svelte'
-  import { themes, themeLabels, colorSchemeFor } from '$lib/themes/index'
+  import { themes, themeLabels, colorSchemeFor, defaultTheme } from '$lib/themes/index'
   import MarkTile from '$lib/icons/MarkTile.svelte'
   import UpdateDialog from '$lib/ui/UpdateDialog.svelte'
   import Icon from '$lib/icons/Icon.svelte'
@@ -198,7 +198,7 @@
   function toggleTheme() {
     const keys = Object.keys(themes)
     const idx = keys.indexOf(theme.name)
-    applyTheme(keys[(idx + 1) % keys.length] ?? 'parchment')
+    applyTheme(keys[(idx + 1) % keys.length] ?? defaultTheme.name)
   }
 
   // Publish the active theme as global `--zx-*` CSS custom properties on the
