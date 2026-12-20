@@ -7,6 +7,9 @@
 //! for any given text position (overlapping rules are ignored after the first).
 
 pub mod error;
+mod term;
+
+pub use term::TermState;
 
 use regex::{Regex, RegexBuilder};
 
@@ -122,7 +125,13 @@ impl Highlighter {
         Self { rules: compiled }
     }
 
-    /// Apply highlighting to a raw terminal data chunk.
+    /// Apply highlighting to one chunk on its own, as if it were the start of
+    /// a session's output. Sessions use [`Highlighter::apply_stream`].
+    pub fn apply(&self, input: &[u8]) -> Vec<u8> {
+        self.apply_stream(input, &mut TermState::default())
+    }
+
+    /// Apply highlighting to the next chunk of a session's output.
     ///
     /// Rules match the text alone: escape sequences already in the input
     /// (colours, cursor moves, erases, window titles…) are set aside first.
@@ -130,12 +139,30 @@ impl Highlighter {
     /// matches: every other byte reaches xterm.js unchanged and in order, so
     /// a shell's redraw (a command recalled from history, a prompt) is never
     /// broken by a match next to or inside it.
-    pub fn apply(&self, input: &[u8]) -> Vec<u8> {
+    ///
+    /// `term` follows the program's escape sequences from one chunk to the
+    /// next. After a match, the colours and attributes the program had set
+    /// (a background, bold, reverse video, an underline) are set again, so
+    /// the rest of the line looks as the program drew it. While a full-screen
+    /// program has the alternate screen (vim, less, htop, tmux), nothing is
+    /// coloured: its screen is drawn as it sent it.
+    pub fn apply_stream(&self, input: &[u8], term: &mut TermState) -> Vec<u8> {
+        let text = String::from_utf8_lossy(input);
+        let (clean, map, escapes) = strip_ansi_mapped(&text);
+        let mut followed = 0usize; // escapes already passed to `term`
+        let mut follow_until = |term: &mut TermState, offset: usize| {
+            while let Some(&(s, e)) = escapes.get(followed) {
+                if s >= offset {
+                    break;
+                }
+                term.follow(text.get(s..e).unwrap_or(""));
+                followed += 1;
+            }
+        };
         if self.rules.is_empty() {
+            follow_until(term, text.len());
             return input.to_vec();
         }
-        let text = String::from_utf8_lossy(input);
-        let (clean, map) = strip_ansi_mapped(&text);
 
         // Match line by line, so `^` is the start of a line and no match
         // runs on into the next one. Non-overlapping, sorted by start: the
@@ -156,19 +183,21 @@ impl Highlighter {
             spans[first..].sort_by_key(|(s, _, _)| *s);
             line_start += line.len();
         }
-        if spans.is_empty() {
-            return text.into_owned().into_bytes();
-        }
 
         // Copy the input, opening the rule's colour before each match and
-        // resetting after it. An escape sequence inside a match (the shell
-        // underlining part of a path, a cursor move) is copied too, and the
-        // colour opened again after it, in case it changed the colour. All
-        // slices use `.get(..)`: offsets come from `map`, and a mistake there
-        // must never panic in the output path.
-        let mut out = String::with_capacity(text.len() + spans.len() * 24);
+        // after it resetting and setting the program's attributes again. An
+        // escape sequence inside a match (the shell underlining part of a
+        // path, a cursor move) is copied too, and the colour opened again
+        // after it, in case it changed the colour. All slices use `.get(..)`:
+        // offsets come from `map`, and a mistake there must never panic in
+        // the output path.
+        let mut out = String::with_capacity(text.len() + spans.len() * 32);
         let mut copied = 0usize; // bytes of `text` already in `out`
         for (start, end, cr) in spans {
+            follow_until(term, map[start]);
+            if term.alt_screen() {
+                continue;
+            }
             let open = build_open_code(&cr.rule);
             out.push_str(text.get(copied..map[start]).unwrap_or(""));
             out.push_str(&open);
@@ -184,8 +213,11 @@ impl Highlighter {
             }
             copied = map[end - 1] + 1;
             out.push_str(text.get(run..copied).unwrap_or(""));
+            follow_until(term, copied);
             out.push_str("\x1b[0m");
+            out.push_str(&term.sgr_sequence());
         }
+        follow_until(term, text.len());
         out.push_str(text.get(copied..).unwrap_or(""));
         out.into_bytes()
     }
@@ -196,7 +228,7 @@ impl Highlighter {
 // ---------------------------------------------------------------------------
 
 /// Set aside the escape sequences of `s`, returning its text together with a
-/// map back into `s`.
+/// map back into `s` and where each escape sequence is.
 ///
 /// Recognised as escape sequences (ECMA-48, as xterm.js reads them):
 /// - CSI `ESC [` … up to a final byte 0x40–0x7E (colours, cursor moves,
@@ -212,10 +244,12 @@ impl Highlighter {
 /// `map` has `clean.len() + 1` entries: `map[i]` is the offset in `s` of the
 /// i-th byte of `clean` (text is copied byte for byte, so the bytes of one
 /// character map to consecutive offsets), and `map[clean.len()]` is
-/// `s.len()`.
-fn strip_ansi_mapped(s: &str) -> (String, Vec<usize>) {
+/// `s.len()`. `escapes` holds the `(start, end)` byte range of each escape
+/// sequence in `s`, in order.
+fn strip_ansi_mapped(s: &str) -> (String, Vec<usize>, Vec<(usize, usize)>) {
     let mut out = String::with_capacity(s.len());
     let mut map: Vec<usize> = Vec::with_capacity(s.len() + 1);
+    let mut escapes: Vec<(usize, usize)> = vec![];
     let mut iter = s.char_indices().peekable();
     while let Some((off, c)) = iter.next() {
         if c != '\x1b' {
@@ -258,9 +292,11 @@ fn strip_ansi_mapped(s: &str) -> (String, Vec<usize>) {
             // Any other two-character sequence.
             Some(_) => {}
         }
+        let end = iter.peek().map_or(s.len(), |&(next, _)| next);
+        escapes.push((off, end));
     }
     map.push(s.len());
-    (out, map)
+    (out, map, escapes)
 }
 
 /// Build the ANSI SGR open sequence for a rule's style.
@@ -489,6 +525,70 @@ mod tests {
         let h = Highlighter::new(vec![rule("x*", "#ef4444", 1)]);
         assert_eq!(apply_str(&h, "abc\r\n"), "abc\r\n");
         assert_eq!(apply_str(&h, "axxb"), "a\x1b[38;2;239;68;68mxx\x1b[0mb");
+    }
+
+    const RED: &str = "\x1b[38;2;239;68;68m";
+
+    /// A match used to end with a full reset, so the program's background,
+    /// bold and reverse video stopped at the first coloured word. They are
+    /// set again after it.
+    #[test]
+    fn keeps_the_programs_attributes_after_a_match() {
+        let h = Highlighter::new(vec![rule(r"\berror\b", "#ef4444", 1)]);
+        let out = apply_str(&h, "\x1b[1;37;44m status error ok \x1b[0m\r\n");
+        assert_eq!(
+            out,
+            format!("\x1b[1;37;44m status {RED}error\x1b[0m\x1b[1;37;44m ok \x1b[0m\r\n")
+        );
+        // A program that set nothing gets the plain reset it always got.
+        assert_eq!(
+            apply_str(&h, "an error here"),
+            format!("an {RED}error\x1b[0m here")
+        );
+    }
+
+    /// What the program set in one chunk still holds in the next.
+    #[test]
+    fn follows_the_attributes_from_one_chunk_to_the_next() {
+        let h = Highlighter::new(vec![rule(r"\berror\b", "#ef4444", 1)]);
+        let mut term = TermState::default();
+        let mut feed =
+            |s: &str| String::from_utf8(h.apply_stream(s.as_bytes(), &mut term)).unwrap();
+        assert_eq!(feed("\x1b[7m reverse\r\n"), "\x1b[7m reverse\r\n");
+        assert_eq!(
+            feed("an error\x1b[27m and error\r\n"),
+            format!("an {RED}error\x1b[0m\x1b[7m\x1b[27m and {RED}error\x1b[0m\r\n")
+        );
+    }
+
+    /// An underline the shell set inside a match (zsh-syntax-highlighting
+    /// underlines an existing path) goes on after the match.
+    #[test]
+    fn keeps_an_underline_that_runs_past_the_match() {
+        let h = Highlighter::new(vec![rule(PATH_RULE, "#5eead4", 1)]);
+        let out = apply_str(&h, "ls \x1b[4m~/Library/Mobile\\ Documents\x1b[24m\r\n");
+        assert_eq!(
+            out,
+            format!("ls{TEAL} \x1b[4m{TEAL}~/Library/Mobile\x1b[0m\x1b[4m\\ Documents\x1b[24m\r\n")
+        );
+    }
+
+    /// Full-screen programs (vim, less, htop, tmux) draw on the alternate
+    /// screen; nothing there is coloured, in this chunk or the next ones.
+    #[test]
+    fn leaves_full_screen_programs_alone() {
+        let h = Highlighter::new(vec![rule(r"\berror\b", "#ef4444", 1)]);
+        let mut term = TermState::default();
+        let mut feed =
+            |s: &str| String::from_utf8(h.apply_stream(s.as_bytes(), &mut term)).unwrap();
+        let screen = "\x1b[?1049h\x1b[H\x1b[2J error \x1b[7m error \x1b[27m";
+        assert_eq!(feed(screen), screen);
+        assert_eq!(feed("\x1b[5;1H error\r\n"), "\x1b[5;1H error\r\n");
+        // Back on the normal screen, in the same chunk.
+        assert_eq!(
+            feed("error\x1b[?1049l error\r\n"),
+            format!("error\x1b[?1049l {RED}error\x1b[0m\r\n")
+        );
     }
 
     #[test]

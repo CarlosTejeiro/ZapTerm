@@ -329,7 +329,7 @@ where
         // rest, or is shown as is after HIGHLIGHT_HOLD (prompts, typed keys).
         let mut hold = hold.lock().unwrap();
         if let Some(complete) = hold.push(&data) {
-            out(&highlighter, &inner, &complete);
+            out(&highlighter, &inner, &complete, &mut hold.term);
         }
         if hold.has_pending() {
             let gen = hold.generation();
@@ -342,7 +342,7 @@ where
                 tokio::time::sleep(HIGHLIGHT_HOLD).await;
                 let mut hold = hold.lock().unwrap();
                 if let Some(rest) = hold.take_if_unchanged(gen) {
-                    out(&highlighter, &inner, &rest);
+                    out(&highlighter, &inner, &rest, &mut hold.term);
                 }
             });
         }
@@ -353,13 +353,15 @@ where
 /// anyway (a prompt or a typed key never gets a newline).
 const HIGHLIGHT_HOLD: std::time::Duration = std::time::Duration::from_millis(25);
 
-/// Highlight `bytes` and hand them to the session's sink.
+/// Highlight `bytes` and hand them to the session's sink. `term` follows the
+/// session's output from one call to the next.
 fn out<F: Fn(Vec<u8>)>(
     highlighter: &RwLock<core_highlight::Highlighter>,
     inner: &Mutex<F>,
     bytes: &[u8],
+    term: &mut core_highlight::TermState,
 ) {
-    let highlighted = highlighter.read().unwrap().apply(bytes);
+    let highlighted = highlighter.read().unwrap().apply_stream(bytes, term);
     (inner.lock().unwrap())(highlighted);
 }
 
@@ -369,6 +371,8 @@ fn out<F: Fn(Vec<u8>)>(
 struct LineHold {
     pending: Vec<u8>,
     generation: u64,
+    /// The session's colours and screen, as the highlighter follows them.
+    term: core_highlight::TermState,
 }
 
 impl LineHold {

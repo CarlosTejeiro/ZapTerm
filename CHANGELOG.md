@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.9] - 2026-12-20
+
+### Fixed
+- **A highlighted word cut short the colours of the rest of the line.** After
+  a word a highlight rule colours (an error, an IP address, a date, a size),
+  the background, bold, reverse video or underline that the program had set
+  stopped there: a status bar or a selected row lost its background halfway,
+  and the path zsh underlines lost its underline. Now the program's colours
+  go on after the word, as it drew them.
+- **Highlight rules no longer colour full-screen programs.** vim, less, htop,
+  top, tmux and the like draw their own screen; words in it (a status line,
+  a menu) are left as the program shows them. Highlighting comes back when
+  the program exits.
+
 ## [1.9.8] - 2026-12-20
 
 ### Fixed
