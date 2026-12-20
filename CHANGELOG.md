@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.17] - 2026-12-20
+
+### Fixed
+- **The terminal colour schemes in Settings now apply.** Picking Solarized
+  Light, Dracula, Nord… in Settings → Appearance, or a colour scheme in a
+  session's settings, had no effect: terminals always used the app theme's
+  colours. The chosen scheme now colours the terminal and the pane around
+  it (header and margin), at once for Settings and when the session is
+  next opened for a session's own scheme. A session's scheme wins over the
+  one in Settings.
+- With a colour scheme, text too faint on its background is darkened or
+  lightened until it is readable (contrast of at least 4.5:1): yellow on
+  Solarized Light, for example, and highlight-rule colours.
+
+### Changed
+- **New "App theme" choice, the default:** terminals keep the colours of
+  the app theme, as before. Earlier picks in Settings are not carried
+  over, since they never showed; pick the scheme again to use it.
+
 ## [1.9.16] - 2026-12-20
 
 ### Changed

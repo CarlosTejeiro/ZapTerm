@@ -2,7 +2,9 @@
   import { errorText } from '$lib/bridge/errors'
   import TerminalTab from '$lib/terminal/TerminalTab.svelte'
   import type { PylonTheme } from '$lib/themes/index'
-  import type { SavedSession, ColorPalette, AuthMethod } from '$lib/bridge/types'
+  import type { SavedSession, AuthMethod } from '$lib/bridge/types'
+  import { resolveTerminalColours, sessionSchemeName } from '$lib/terminal/palette'
+  import { terminalSettings, colorSchemes } from '$lib/stores/settings.svelte'
   import { clearCachedPassword, getCachedPassword, setCachedPassword } from '$lib/credentialCache'
   import {
     cacheSessionPassword,
@@ -372,28 +374,17 @@
       .catch(() => {})
   })
 
-  // Map PylonTheme terminal tokens → xterm ColorPalette
-  const terminalPalette = $derived<ColorPalette>({
-    background: theme.terminal.bg,
-    foreground: theme.terminal.fg,
-    cursor: theme.terminal.cursor,
-    black: theme.terminal.black,
-    red: theme.terminal.red,
-    green: theme.terminal.green,
-    yellow: theme.terminal.yellow,
-    blue: theme.terminal.blue,
-    magenta: theme.terminal.magenta,
-    cyan: theme.terminal.cyan,
-    white: theme.terminal.white,
-    brightBlack: theme.terminal.brightBlack,
-    brightRed: theme.terminal.brightRed,
-    brightGreen: theme.terminal.brightGreen,
-    brightYellow: theme.terminal.brightYellow,
-    brightBlue: theme.terminal.brightBlue,
-    brightMagenta: theme.terminal.brightMagenta,
-    brightCyan: theme.terminal.brightCyan,
-    brightWhite: theme.terminal.brightWhite,
-  })
+  // Terminal colours: the session's own colour scheme, else the one chosen in
+  // Settings, else the app theme's palette. The pane card around the terminal
+  // (header, padding, overlays) uses the same colours so a light scheme does
+  // not sit inside a dark frame.
+  const tc = $derived(
+    resolveTerminalColours(
+      theme.terminal,
+      [sessionSchemeName(pane.savedSession?.options_json), terminalSettings.activeColorScheme],
+      colorSchemes,
+    ),
+  )
 </script>
 
 <!-- The terminal floats as a card: rounded, clipped, soft shadow. When the
@@ -404,7 +395,13 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="pane"
-  style:background={theme.terminal.bg}
+  style:background={tc.bg}
+  style:--zx-term-bg={tc.bg}
+  style:--zx-term-fg={tc.fg}
+  style:--zx-term-dim={tc.dim}
+  style:--zx-term-ok={tc.ok}
+  style:--zx-term-warn={tc.warn}
+  style:--zx-term-err={tc.err}
   style:border-radius="calc({theme.radius} + 4px)"
   style:box-shadow={broadcasting
     ? `inset 0 0 0 ${focused ? 2 : 1}px ${theme.accent2}, 0 1px 2px rgba(0,0,0,0.14), 0 8px 26px rgba(0,0,0,0.18)`
@@ -418,20 +415,22 @@
   role="region"
   tabindex="-1"
 >
-  <!-- Pane header (22px) — always dark, floats on terminal surface -->
+  <!-- Pane header (22px) — terminal colours, floats on the terminal surface -->
   <div
     class="pane-header"
-    style:background={theme.terminal.bg}
-    style:border-bottom="1px solid rgba(255,255,255,0.07)"
+    style:background={tc.bg}
+    style:border-bottom="1px solid {tc.fromScheme
+      ? `color-mix(in srgb, ${tc.fg} 10%, transparent)`
+      : 'rgba(255,255,255,0.07)'}"
     style:font-family={theme.fontUi}
   >
     <span class="ph-dot" style:background={pane.color}></span>
-    <span class="ph-name" style:color={theme.terminal.fg}>{pane.label}</span>
+    <span class="ph-name" style:color={tc.fg}>{pane.label}</span>
     {#if hostLabel}
-      <span class="ph-host" style:color={theme.terminal.dim}>{hostLabel}</span>
+      <span class="ph-host" style:color={tc.dim}>{hostLabel}</span>
     {/if}
     {#if !pane.empty}
-      <span class="ph-proto" style:color={theme.terminal.dim}>{protocol.toUpperCase()}</span>
+      <span class="ph-proto" style:color={tc.dim}>{protocol.toUpperCase()}</span>
     {/if}
     {#if compareBadge}
       <span
@@ -457,7 +456,7 @@
           title={isLogging ? `Stop logging\n${logPath ?? ''}` : 'Start logging this session'}
           aria-label={isLogging ? 'Stop logging' : 'Start logging'}
           disabled={logBusy}
-          style:color={isLogging ? theme.err : theme.terminal.fg}
+          style:color={isLogging ? theme.err : tc.fg}
           onclick={(e) => {
             e.stopPropagation()
             toggleLogging()
@@ -470,7 +469,7 @@
             title="SFTP file browser"
             aria-label="SFTP file browser"
             disabled={!runtimeSid}
-            style:color={theme.terminal.fg}
+            style:color={tc.fg}
             onclick={(e) => {
               e.stopPropagation()
               showSftp = true
@@ -482,7 +481,7 @@
             title="Port forwards (-L / -D / -R)"
             aria-label="Port forwards"
             disabled={!runtimeSid}
-            style:color={theme.terminal.fg}
+            style:color={tc.fg}
             onclick={(e) => {
               e.stopPropagation()
               showTunnels = true
@@ -495,7 +494,7 @@
             type="button"
             title="Split horizontally"
             aria-label="Split horizontally"
-            style:color={theme.terminal.fg}
+            style:color={tc.fg}
             onclick={(e) => {
               e.stopPropagation()
               onSplitH?.()
@@ -508,7 +507,7 @@
             type="button"
             title="Split vertically"
             aria-label="Split vertically"
-            style:color={theme.terminal.fg}
+            style:color={tc.fg}
             onclick={(e) => {
               e.stopPropagation()
               onSplitV?.()
@@ -522,7 +521,7 @@
           type="button"
           title="Close pane"
           aria-label="Close pane"
-          style:color={theme.terminal.fg}
+          style:color={tc.fg}
           onclick={(e) => {
             e.stopPropagation()
             onClosePane?.()
@@ -533,14 +532,14 @@
   </div>
 
   <!-- Terminal body -->
-  <div class="pane-body" style:--term-bg={theme.terminal.bg}>
+  <div class="pane-body" style:--term-bg={tc.bg}>
     {#if pane.empty}
       <!-- Freshly-split placeholder: filled by clicking a sidebar session or
            dropping one dragged from the sidebar. -->
       <div
         class="empty-overlay"
         class:drop-hover={dropHover}
-        style:background={theme.terminal.bg}
+        style:background={tc.bg}
         role="region"
         aria-label="Empty pane"
         ondragover={onEmptyDragOver}
@@ -553,20 +552,20 @@
           height="30"
           viewBox="0 0 24 24"
           fill="none"
-          stroke={theme.terminal.dim}
+          stroke={tc.dim}
           stroke-width="1.6"
         >
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <line x1="12" y1="3" x2="12" y2="21" />
         </svg>
-        <p class="empty-title" style:color={theme.terminal.fg}>Empty pane</p>
-        <p class="empty-sub" style:color={theme.terminal.dim}>
+        <p class="empty-title" style:color={tc.fg}>Empty pane</p>
+        <p class="empty-sub" style:color={tc.dim}>
           Click a session in the sidebar, or drag it here, to open it.
         </p>
       </div>
     {:else if needsPassword}
       <!-- Inline re-auth form when keyring credential is missing -->
-      <div class="pw-overlay" style:background={theme.terminal.bg}>
+      <div class="pw-overlay" style:background={tc.bg}>
         <form class="pw-box" onsubmit={handlePasswordSubmit} style:font-family={theme.fontUi}>
           <svg
             class="pw-icon"
@@ -574,18 +573,18 @@
             height="24"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={theme.terminal.cursor}
+            stroke={tc.cursor}
             stroke-width="2"
           >
             <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <p class="pw-title" style:color={theme.terminal.fg}>
+          <p class="pw-title" style:color={tc.fg}>
             {pane.savedSession?.username ?? 'user'}@{pane.savedSession?.host ?? 'host'}
           </p>
           {#if passwordError}
             <p class="pw-error" role="alert">{passwordError}</p>
           {:else}
-            <p class="pw-sub" style:color={theme.terminal.dim}>
+            <p class="pw-sub" style:color={tc.dim}>
               Credentials missing from keyring — enter password to reconnect
             </p>
           {/if}
@@ -595,12 +594,10 @@
             placeholder="Password"
             bind:value={passwordInput}
             autocomplete="current-password"
-            style:border="1px solid {theme.terminal.dim}"
-            style:color={theme.terminal.fg}
+            style:border="1px solid {tc.dim}"
+            style:color={tc.fg}
           />
-          <button class="pw-btn" type="submit" style:background={theme.terminal.cursor}
-            >Connect</button
-          >
+          <button class="pw-btn" type="submit" style:background={tc.cursor}>Connect</button>
         </form>
       </div>
     {:else}
@@ -611,7 +608,8 @@
           telnet={pane.telnet}
           paneId={pane.id}
           hideToolbar={true}
-          pylonPalette={terminalPalette}
+          pylonPalette={tc.palette}
+          minimumContrastRatio={tc.minimumContrastRatio}
           {onGlobalShortcut}
           onNeedPassword={handleNeedPassword}
           onAuthFailed={handleAuthFailed}

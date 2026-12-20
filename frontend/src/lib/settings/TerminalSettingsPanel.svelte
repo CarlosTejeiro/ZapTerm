@@ -82,7 +82,11 @@
 
 <div class="panel">
   <section>
-    <h3 class="section-title">Theme</h3>
+    <h3 class="section-title">Terminal colours</h3>
+    <p class="hint">
+      For every terminal; a session can pick its own in its settings. App theme keeps the colours of
+      the app's theme.
+    </p>
     {#if colorSchemes.length === 0}
       <p class="hint">Loading…</p>
     {:else}

@@ -43,7 +43,7 @@
   import { matchAction } from '$lib/stores/keybindings.svelte'
   import { matchSnippetShortcut } from '$lib/stores/snippets.svelte'
   import { forgetLocalShell, noteLocalShell } from '$lib/stores/localShell.svelte'
-  import { terminalSettings, colorSchemes, connectionSettings } from '$lib/stores/settings.svelte'
+  import { terminalSettings, connectionSettings } from '$lib/stores/settings.svelte'
   import type { ColorPalette } from '$lib/bridge/types'
   import { HintController } from '$lib/hints/controller.svelte'
   import GhostText from '$lib/hints/GhostText.svelte'
@@ -74,33 +74,6 @@
     brightCyan: '#56b6c2',
     brightWhite: '#ffffff',
   }
-
-  function parsePalette(json: string | null): ColorPalette {
-    if (!json) return DEFAULT_PALETTE
-    try {
-      return JSON.parse(json) as ColorPalette
-    } catch {
-      return DEFAULT_PALETTE
-    }
-  }
-
-  /// Per-session color-scheme override stored in `savedSession.options_json`
-  /// under the `color_scheme` key. Falls back to the global active scheme.
-  const sessionColorScheme = $derived.by<string | null>(() => {
-    if (!savedSession?.options_json) return null
-    try {
-      const opts = JSON.parse(savedSession.options_json) as { color_scheme?: string }
-      return typeof opts.color_scheme === 'string' && opts.color_scheme ? opts.color_scheme : null
-    } catch {
-      return null
-    }
-  })
-
-  const activeSchemeName = $derived(sessionColorScheme ?? terminalSettings.activeColorScheme)
-
-  const activePalette = $derived<ColorPalette>(
-    parsePalette(colorSchemes.find((s) => s.name === activeSchemeName)?.palette_json ?? null),
-  )
 
   // Host-key (known_hosts) confirmation prompt state.
   let hostKeyPrompt = $state<{
@@ -168,7 +141,11 @@
     /** Pane id from the host. Used to track focused/broadcasting sessions. */
     paneId?: number
     hideToolbar?: boolean
+    /** Colours from the host pane (session scheme, Settings scheme or the app
+     *  theme, see `$lib/terminal/palette`). */
     pylonPalette?: ColorPalette
+    /** xterm's minimumContrastRatio: 1 = off; raised for colour schemes. */
+    minimumContrastRatio?: number
     onGlobalShortcut?: (key: string, e: KeyboardEvent) => void
     onSessionOpen?: () => void
     onSessionError?: () => void
@@ -188,6 +165,7 @@
     paneId,
     hideToolbar = false,
     pylonPalette,
+    minimumContrastRatio = 1,
     onGlobalShortcut,
     onSessionOpen,
     onSessionError,
@@ -228,8 +206,7 @@
     )
   }
 
-  // When a pylon theme palette is provided it takes precedence over user color scheme settings
-  const effectivePalette = $derived(pylonPalette ?? activePalette)
+  const effectivePalette = $derived(pylonPalette ?? DEFAULT_PALETTE)
 
   let container: HTMLDivElement
   let sessionId = $state<string | null>(null)
@@ -935,6 +912,7 @@
       fontFamily: terminalSettings.fontFamily,
       lineHeight: terminalSettings.lineHeight,
       theme: effectivePalette,
+      minimumContrastRatio,
     })
     const created = term
     blinkIdle = new BlinkIdle(
@@ -1366,6 +1344,7 @@
   $effect(() => {
     if (!term) return
     term.options.theme = effectivePalette
+    term.options.minimumContrastRatio = minimumContrastRatio
     term.options.fontSize = terminalSettings.fontSize
     const family = terminalSettings.fontFamily
     // A font not yet downloaded would be measured as its fallback: switch
@@ -1645,7 +1624,7 @@
       <HintPopup
         controller={hintController}
         fontFamily={terminalSettings.fontFamily}
-        accentColor={pylonPalette?.cursor ?? '#22d3ee'}
+        accentColor={effectivePalette.cursor || '#22d3ee'}
       />
     {/if}
 
