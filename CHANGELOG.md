@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.21] - 2026-12-20
+
+### Fixed
+- **macOS: more room between the window buttons and the ZapTerm name.** The
+  red/yellow/green buttons sat almost against the logo in the title bar; the
+  gap is now about 18px.
+
 ## [1.9.20] - 2026-12-20
 
 ### Fixed
