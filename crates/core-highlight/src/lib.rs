@@ -223,6 +223,18 @@ impl Highlighter {
     }
 }
 
+impl TermState {
+    /// Follow a chunk of output that is shown without colouring: its escape
+    /// sequences still change the program's attributes and screen.
+    pub fn follow_output(&mut self, input: &[u8]) {
+        let text = String::from_utf8_lossy(input);
+        let (_, _, escapes) = strip_ansi_mapped(&text);
+        for (s, e) in escapes {
+            self.follow(text.get(s..e).unwrap_or(""));
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // ANSI helpers
 // ---------------------------------------------------------------------------
@@ -589,6 +601,18 @@ mod tests {
             feed("error\x1b[?1049l error\r\n"),
             format!("error\x1b[?1049l {RED}error\x1b[0m\r\n")
         );
+    }
+
+    /// Output shown without colour still moves the state on.
+    #[test]
+    fn follow_output_keeps_the_state() {
+        let h = Highlighter::new(vec![rule(r"\berror\b", "#ef4444", 1)]);
+        let mut term = TermState::default();
+        term.follow_output(b"\x1b[44m~ > typed");
+        let out = String::from_utf8(h.apply_stream(b" an error\r\n", &mut term)).unwrap();
+        assert_eq!(out, format!(" an {RED}error\x1b[0m\x1b[44m\r\n"));
+        term.follow_output(b"\x1b[?1049h");
+        assert!(term.alt_screen());
     }
 
     #[test]

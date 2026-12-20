@@ -326,23 +326,23 @@ where
         // Highlight whole lines: rules can't match text split across reads
         // (a serial console delivers a few bytes at a time, so an IP address
         // often arrives in two pieces). The incomplete last line waits for the
-        // rest, or is shown as is after HIGHLIGHT_HOLD (prompts, typed keys).
+        // rest, or is shown after HIGHLIGHT_HOLD without colour: that is a
+        // prompt or the echo of what the user is typing, which arrives a key
+        // or two at a time, and colouring each piece on its own coloured the
+        // same word one way or another depending on how it was split.
         let mut hold = hold.lock().unwrap();
         if let Some(complete) = hold.push(&data) {
             out(&highlighter, &inner, &complete, &mut hold.term);
         }
         if hold.has_pending() {
             let gen = hold.generation();
-            let (hold, highlighter, inner) = (
-                Arc::clone(&hold_arc),
-                Arc::clone(&highlighter),
-                Arc::clone(&inner),
-            );
+            let (hold, inner) = (Arc::clone(&hold_arc), Arc::clone(&inner));
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(HIGHLIGHT_HOLD).await;
                 let mut hold = hold.lock().unwrap();
                 if let Some(rest) = hold.take_if_unchanged(gen) {
-                    out(&highlighter, &inner, &rest, &mut hold.term);
+                    hold.term.follow_output(&rest);
+                    (inner.lock().unwrap())(rest);
                 }
             });
         }
@@ -2954,5 +2954,17 @@ mod highlight_stream_tests {
         );
         let prompt = rx.recv_timeout(Duration::from_secs(1)).unwrap();
         assert_eq!(prompt, b"FGT # ".to_vec());
+
+        // What the user types comes back a key or two at a time, with no
+        // newline: it is shown as typed, never coloured piece by piece.
+        on_data(b"ping 10.0.0.1".to_vec());
+        assert_eq!(
+            rx.recv_timeout(Duration::from_secs(1)).unwrap(),
+            b"ping 10.0.0.1".to_vec()
+        );
+        // The output, in whole lines, is coloured.
+        on_data(b"\r\nreply from 10.0.0.1\r\n".to_vec());
+        let reply = rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        assert_ne!(reply, b"\r\nreply from 10.0.0.1\r\n".to_vec());
     }
 }
