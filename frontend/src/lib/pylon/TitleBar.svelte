@@ -73,6 +73,18 @@
 
   let openMenu = $state<string | null>(null)
 
+  /// A dropdown opens below its menu name, aligned to its left edge. The last
+  /// menus sit near the window's right edge (on macOS right against it, with
+  /// no window buttons there), where that would cut the menu off: align such
+  /// a dropdown to the right edge of its menu name instead.
+  function keepInWindow(node: HTMLElement) {
+    const rect = node.getBoundingClientRect()
+    if (rect.right > window.innerWidth - 8) {
+      node.style.left = 'auto'
+      node.style.right = '0'
+    }
+  }
+
   const menus = $derived<Record<string, MenuItem[]>>({
     File: [
       {
@@ -278,7 +290,7 @@
   <div class="tb-drag" data-tauri-drag-region></div>
 
   <!-- Right: menu strip + window controls -->
-  <div class="tb-right">
+  <div class="tb-right" class:mac={isMacHost}>
     <nav class="tb-menu-bar" style:font-family={theme.fontUi}>
       {#each Object.entries(menus) as [name, items]}
         <div class="tb-menu-wrap" style:position="relative">
@@ -293,6 +305,7 @@
           {#if openMenu === name}
             <div
               class="tb-dropdown"
+              use:keepInWindow
               style:background={theme.sidebarBg}
               style:border="1px solid {theme.border}"
             >
@@ -413,6 +426,11 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
+  }
+
+  /* macOS: no window buttons on the right, so keep Help off the edge. */
+  .tb-right.mac {
+    padding-right: 10px;
   }
 
   .tb-menu-bar {
