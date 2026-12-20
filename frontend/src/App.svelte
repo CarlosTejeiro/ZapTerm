@@ -80,6 +80,7 @@
   import { moveSnippetsToCustom } from '$lib/cmdlists/moveSnippets'
   import { broadcast, sessionRuntime, paneToSession } from '$lib/stores/sessionRuntime.svelte'
   import { localShells, platformForShell } from '$lib/stores/localShell.svelte'
+  import { isMacHost } from '$lib/stores/localShellPlatform'
   import { loadBindings, matchAction, type ShortcutAction } from '$lib/stores/keybindings.svelte'
   import {
     listSessions,
@@ -1899,8 +1900,10 @@
   })
 </script>
 
-<!-- ── Resize handles (frameless window) ───────────────────────────────────── -->
-<ResizeHandles />
+<!-- ── Resize handles (frameless window; macOS keeps its native frame) ─────── -->
+{#if !isMacHost}
+  <ResizeHandles />
+{/if}
 
 <!-- ── PYLON shell ──────────────────────────────────────────────────────────── -->
 <div

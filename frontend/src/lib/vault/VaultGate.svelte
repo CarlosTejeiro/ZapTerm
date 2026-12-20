@@ -4,6 +4,7 @@
   // remembered on this device — the backend opens it by itself).
   import { onMount } from 'svelte'
   import { getCurrentWindow } from '@tauri-apps/api/window'
+  import { isMacHost } from '$lib/stores/localShellPlatform'
   import { masterCreate, masterUnlock } from '$lib/bridge/commands'
   import { errorText } from '$lib/bridge/errors'
   import { passwordProblem } from './password'
@@ -109,15 +110,18 @@
 {#snippet windowBar()}
   <div class="window-bar">
     <div class="drag" data-tauri-drag-region></div>
-    <button type="button" class="ctrl" title="Minimize" onclick={() => win.minimize()}>
-      &#x2013;
-    </button>
-    <button type="button" class="ctrl" title="Maximize" onclick={() => win.toggleMaximize()}>
-      &#x25A1;
-    </button>
-    <button type="button" class="ctrl close" title="Close" onclick={() => win.close()}>
-      &#x2715;
-    </button>
+    <!-- macOS shows its own window buttons (tauri.macos.conf.json). -->
+    {#if !isMacHost}
+      <button type="button" class="ctrl" title="Minimize" onclick={() => win.minimize()}>
+        &#x2013;
+      </button>
+      <button type="button" class="ctrl" title="Maximize" onclick={() => win.toggleMaximize()}>
+        &#x25A1;
+      </button>
+      <button type="button" class="ctrl close" title="Close" onclick={() => win.close()}>
+        &#x2715;
+      </button>
+    {/if}
   </div>
 {/snippet}
 

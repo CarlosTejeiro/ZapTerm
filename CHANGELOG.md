@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.19] - 2026-12-20
+
+### Changed
+- **macOS: rounded window corners and the system's window buttons.** On a
+  Mac the window now keeps its native frame, as other Mac apps do: rounded
+  corners, the system shadow and resizing, and the red/yellow/green
+  buttons at the top left of ZapTerm's own title bar (which replace its
+  minimise/maximise/close buttons there). Windows and Linux are unchanged.
+
 ## [1.9.18] - 2026-12-20
 
 ### Fixed
