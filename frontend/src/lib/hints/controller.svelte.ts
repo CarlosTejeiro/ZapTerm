@@ -69,10 +69,17 @@ export class HintController {
   // Last command submitted in this session — context for sequence learning.
   private lastSubmitted: string | null = null
   private cellDims: XtermCellDims = { width: 8, height: 16 }
+  private bufferChange: { dispose(): void } | null = null
 
   constructor(opts: HintControllerOpts) {
     this.opts = opts
     this.cellDims = readCellDims(opts.term)
+    // A full-screen program (vim, less, htop, tmux) switching the screen in
+    // or out: what was typed so far belongs to neither side.
+    this.bufferChange = opts.term.buffer.onBufferChange(() => {
+      this.buffer.reset()
+      this.clear()
+    })
     this.buffer.subscribe((snap) => {
       this.refreshCursor()
       if (snap.dirty || snap.text.length === 0) {
@@ -83,8 +90,18 @@ export class HintController {
     })
   }
 
+  /**
+   * True while a full-screen program has the alternate screen. Its keys
+   * (`n` in less, `:wq` in vim) are not a command line: no hints, nothing
+   * learnt, and Right / End go to the program.
+   */
+  get fullScreen(): boolean {
+    return this.opts.term.buffer.active.type === 'alternate'
+  }
+
   /** Feed outgoing keystrokes; returns the just-submitted command (or null). */
   onOutgoing(data: Uint8Array): string | null {
+    if (this.fullScreen) return null
     const submitted = this.buffer.feed(data)
     if (submitted !== null && submitted.length > 0) {
       // SECURITY (PRIMARY defense — the backend can't see a bare secret typed
@@ -118,7 +135,7 @@ export class HintController {
    * the PTY as if the user typed them.
    */
   acceptGhost(): boolean {
-    if (!this.ghost) return false
+    if (!this.ghost || this.fullScreen) return false
     const bytes = new TextEncoder().encode(this.ghost)
     // Mirror them into our buffer so the next snapshot matches.
     this.buffer.feed(bytes)
@@ -130,6 +147,7 @@ export class HintController {
 
   /** Accept a specific candidate (used by the popup). */
   acceptIndex(i: number): boolean {
+    if (this.fullScreen) return false
     const hint = this.hints[i]
     if (!hint) return false
     const prefix = this.buffer.snapshot.text
@@ -150,6 +168,7 @@ export class HintController {
   }
 
   openPopup(): void {
+    if (this.fullScreen) return
     if (!this.opts.popupEnabled()) return
     if (this.hints.length === 0) return
     this.popupOpen = true
@@ -184,8 +203,16 @@ export class HintController {
     }, 30)
   }
 
+  /** Stop following the terminal (the session's view is going away). */
+  dispose(): void {
+    this.clear()
+    this.bufferChange?.dispose()
+    this.bufferChange = null
+  }
+
   private async fetch(prefix: string): Promise<void> {
     if (!this.opts.ghostEnabled() && !this.opts.popupEnabled()) return
+    if (this.fullScreen) return
     this.lastPrefixRequested = prefix
     try {
       const hints = await getHints(this.opts.savedSessionId, prefix, 8, this.lastSubmitted)

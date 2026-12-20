@@ -1063,7 +1063,8 @@
           }
         }
         // Ctrl+Space opens the popup; some terminals send Ctrl+@ on macOS.
-        if ((e.ctrlKey || e.metaKey) && e.code === 'Space') {
+        // A full-screen program (emacs, vim) gets it instead.
+        if ((e.ctrlKey || e.metaKey) && e.code === 'Space' && !hc.fullScreen) {
           hc.openPopup()
           return false
         }
@@ -1328,7 +1329,7 @@
     resizeObserver?.disconnect()
     for (const off of unlisteners) off()
     unlisteners = []
-    hintController?.clear()
+    hintController?.dispose()
     hintController = null
     term?.dispose()
     // Null the ref so any in-flight safeFit()/correctPtySize() (e.g. the
