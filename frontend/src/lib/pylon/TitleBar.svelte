@@ -394,9 +394,10 @@
   }
 
   /* The traffic lights: 14px in from the left (trafficLightPosition.x), three
-     buttons 20px apart, each about 14px wide. */
+     14px buttons 23px apart (measured on a recent macOS), so they end about
+     74px in; leave about 18px between them and the logo. */
   .tb-left.mac {
-    padding-left: 80px;
+    padding-left: 92px;
   }
 
   .tb-wordmark {
