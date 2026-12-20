@@ -13,6 +13,28 @@
 </script>
 
 <div class="theme-grid">
+  <!-- '' = no scheme: terminals use the palette of the app theme (the theme
+       button in the sidebar), which the --zx-term-* variables carry. -->
+  <button
+    class="theme-card"
+    class:active={!terminalSettings.activeColorScheme}
+    onclick={() => applyColorScheme('')}
+    title="Use the terminal colours of the app theme"
+  >
+    <div class="swatch" style:background="var(--zx-term-bg)">
+      <span class="swatch-text" style:color="var(--zx-term-fg)">A</span>
+      <div class="swatch-dots">
+        <span style:background="var(--zx-term-err)"></span>
+        <span style:background="var(--zx-term-ok)"></span>
+        <span style:background="var(--zx-term-warn)"></span>
+        <span style:background="var(--zx-accent)"></span>
+      </div>
+    </div>
+    <span class="theme-name">App theme</span>
+    {#if !terminalSettings.activeColorScheme}
+      <span class="check"><Icon name="check" size={11} sw={2} /></span>
+    {/if}
+  </button>
   {#each colorSchemes as scheme (scheme.id)}
     {@const p = palette(scheme.palette_json)}
     <button

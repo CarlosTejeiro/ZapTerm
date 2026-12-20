@@ -16,7 +16,10 @@ export const terminalSettings = $state({
   lineHeight: 1.2,
   cursorStyle: 'block' as 'block' | 'underline' | 'bar',
   cursorBlink: true,
-  activeColorScheme: 'One Dark',
+  /** Colour scheme for every terminal; '' = the app theme's own palette.
+   *  Stored under `terminal.colorScheme`: the older `terminal.activeColorScheme`
+   *  key was seeded with 'One Dark' but never applied, so it is not read. */
+  activeColorScheme: '',
 })
 
 // ── connection reliability settings ─────────────────────────────────────────
@@ -58,7 +61,7 @@ export async function loadSettings(): Promise<void> {
     'terminal.lineHeight',
     'terminal.cursorStyle',
     'terminal.cursorBlink',
-    'terminal.activeColorScheme',
+    'terminal.colorScheme',
     'ssh.keepalive_secs',
     'connection.autoReconnect',
     'ui.sidebar_width',
@@ -124,7 +127,7 @@ export async function applyAutoReconnect(enabled: boolean): Promise<void> {
 
 export async function applyColorScheme(name: string): Promise<void> {
   terminalSettings.activeColorScheme = name
-  await setSetting('terminal.activeColorScheme', name)
+  await setSetting('terminal.colorScheme', name)
 }
 
 export async function applyFontSize(size: number): Promise<void> {
