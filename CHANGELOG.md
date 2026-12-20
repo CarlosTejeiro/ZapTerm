@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.14] - 2026-12-20
+
+### Fixed
+- **SFTP browser: a finished transfer no longer looks like an error.**
+  "Downloaded 1.2 KB." showed in red, and after an upload no message
+  showed at all (reading the folder again wiped it). Both now show in
+  green; a cancelled transfer says so in plain text.
+- **SFTP browser: icons sit beside the names**, in the file list and on
+  the Download, Edit, Rename and Delete buttons, instead of on a line of
+  their own above them.
+
 ## [1.9.13] - 2026-12-20
 
 ### Changed

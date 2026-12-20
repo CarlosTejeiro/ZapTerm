@@ -32,6 +32,9 @@
   let selected = $state<string | null>(null)
   let loading = $state(true)
   let error = $state('')
+  /** What went right (a transfer done) or was stopped on purpose: shown
+   *  instead of an error, in the success or the plain text colour. */
+  let notice = $state<{ kind: 'ok' | 'info'; text: string } | null>(null)
   let busy = $state('') // 'mkdir' | 'download' | 'upload' | ...
 
   // Inline-form state
@@ -117,6 +120,7 @@
   async function refresh(): Promise<boolean> {
     loading = true
     error = ''
+    notice = null
     try {
       entries = await sftpListDir(sessionId, path)
       selected = null
@@ -180,6 +184,7 @@
   async function doMkdir() {
     busy = 'mkdir'
     error = ''
+    notice = null
     try {
       await sftpMkdir(sessionId, joinPath(path, mkdirName.trim()))
       mkdirName = ''
@@ -196,6 +201,7 @@
     if (!selectedEntry) return
     busy = 'rename'
     error = ''
+    notice = null
     try {
       const from = joinPath(path, selectedEntry.name)
       const to = joinPath(path, renameTo.trim())
@@ -240,6 +246,7 @@
       return
     busy = 'delete'
     error = ''
+    notice = null
     try {
       if (isDir) {
         await sftpRemoveDir(sessionId, full)
@@ -258,6 +265,7 @@
     if (!selectedEntry || !downloadTo.trim()) return
     busy = 'download'
     error = ''
+    notice = null
     const id = newTransferId()
     transfer = {
       id,
@@ -276,10 +284,11 @@
       )
       showDownload = false
       downloadTo = ''
-      error = `Downloaded ${fmtBytes(n)}.`
+      notice = { kind: 'ok', text: `Downloaded ${fmtBytes(n)}.` }
     } catch (e) {
       const msg = fmt(e)
-      error = msg.includes('cancelled') ? 'Download cancelled.' : msg
+      if (msg.includes('cancelled')) notice = { kind: 'info', text: 'Download cancelled.' }
+      else error = msg
     } finally {
       busy = ''
       transfer = null
@@ -310,6 +319,7 @@
       return
     busy = 'upload'
     error = ''
+    notice = null
     const id = newTransferId()
     transfer = {
       id,
@@ -326,11 +336,13 @@
       showUpload = false
       uploadFrom = ''
       uploadAs = ''
-      error = `Uploaded ${fmtBytes(n)}.`
+      // The listing is read again first: it clears the messages.
       await refresh()
+      if (!error) notice = { kind: 'ok', text: `Uploaded ${fmtBytes(n)}.` }
     } catch (e) {
       const msg = fmt(e)
-      error = msg.includes('cancelled') ? 'Upload cancelled.' : msg
+      if (msg.includes('cancelled')) notice = { kind: 'info', text: 'Upload cancelled.' }
+      else error = msg
     } finally {
       busy = ''
       transfer = null
@@ -595,7 +607,8 @@
       </form>
     {/if}
 
-    {#if error}<p class="msg">{error}</p>{/if}
+    {#if error}<p class="msg">{error}</p>
+    {:else if notice}<p class="msg {notice.kind}" role="status">{notice.text}</p>{/if}
 
     {#if transfer}
       <div class="xfer">
@@ -753,6 +766,10 @@
   }
 
   .btn {
+    /* Icons are block-level svgs: a flex row keeps them beside the label. */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     padding: 0.35rem 0.7rem;
     font-size: 0.8rem;
     border-radius: 0.25rem;
@@ -843,6 +860,14 @@
     margin: 0;
   }
 
+  .msg.ok {
+    color: var(--zx-ok);
+  }
+
+  .msg.info {
+    color: var(--zx-text-muted);
+  }
+
   .listing {
     flex: 1;
     overflow: auto;
@@ -902,6 +927,9 @@
     width: 18%;
   }
   .icon {
+    /* On the name's line, not above it (the svg inside is block-level). */
+    display: inline-block;
+    vertical-align: -2px;
     margin-right: 0.35rem;
   }
   .num {
