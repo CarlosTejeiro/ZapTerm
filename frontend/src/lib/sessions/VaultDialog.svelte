@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   /// Manage reusable credential ("vault") entries: list, add, edit, delete.
   /// Secrets never come back over the bridge — editing leaves the password
@@ -104,6 +105,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

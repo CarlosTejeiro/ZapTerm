@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { fade, scale } from 'svelte/transition'
   import { cubicOut } from 'svelte/easing'
   import Icon from '$lib/icons/Icon.svelte'
@@ -66,6 +67,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

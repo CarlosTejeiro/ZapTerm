@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import type { AuthMethod } from '../bridge/types'
 
   interface Props {
@@ -56,7 +57,14 @@
   }
 </script>
 
-<div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
+<div
+  use:dialogFocus
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  onkeydown={onKeydown}
+>
   <div class="dialog">
     <h2 class="title">New SSH session</h2>
 

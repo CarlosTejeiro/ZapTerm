@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   /**
    * File → Add devices in bulk…: paste a list or open a CSV file, set the
    * values the list leaves out, check the preview and add them all as saved
@@ -249,7 +250,7 @@
   const statusLabel = { new: 'New', exists: 'Exists', error: 'Error', pending: '…' }
 </script>
 
-<div class="overlay" role="presentation" onkeydown={onKeydown}>
+<div use:dialogFocus class="overlay" role="presentation" onkeydown={onKeydown}>
   <div
     class="dialog"
     role="dialog"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import Icon from '$lib/icons/Icon.svelte'
 
   interface Props {
@@ -18,7 +19,14 @@
   }
 </script>
 
-<div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
+<div
+  use:dialogFocus
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  onkeydown={onKeydown}
+>
   <div class="dialog" class:danger={changed}>
     {#if changed}
       <h2 class="title danger-text"><Icon name="alert" size={15} /> Host key changed</h2>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   import { onMount } from 'svelte'
   import { fade, scale } from 'svelte/transition'
@@ -565,6 +566,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

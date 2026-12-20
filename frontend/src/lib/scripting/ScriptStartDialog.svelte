@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   /// Confirms a Python script run: shows the file, the tab it starts on, the
   /// interpreter ZapTerm will use (overridable) and the mode: dry run, read-only
@@ -70,7 +71,7 @@
   }
 </script>
 
-<div class="overlay" role="presentation" onkeydown={onKeydown}>
+<div use:dialogFocus class="overlay" role="presentation" onkeydown={onKeydown}>
   <div class="dialog" role="dialog" aria-modal="true" aria-label="Run script" tabindex="-1">
     <h3>Run script</h3>
     <p class="file" title={path}>{fileName}</p>

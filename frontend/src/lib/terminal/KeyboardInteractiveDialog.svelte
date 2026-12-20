@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { onMount, onDestroy } from 'svelte'
   import { listen, type UnlistenFn } from '@tauri-apps/api/event'
   import { respondKeyboardInteractive } from '$lib/bridge/commands'
@@ -70,7 +71,14 @@
 </script>
 
 {#if current}
-  <div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
+  <div
+    use:dialogFocus
+    class="overlay"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    onkeydown={onKeydown}
+  >
     <form
       class="dialog"
       bind:this={formEl}

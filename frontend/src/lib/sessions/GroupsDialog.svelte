@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { ask } from '@tauri-apps/plugin-dialog'
   import { errorText } from '$lib/bridge/errors'
   import type { SavedSession, BroadcastGroup } from '$lib/bridge/types'
@@ -105,7 +106,14 @@
   loadGroups().catch(() => {})
 </script>
 
-<div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
+<div
+  use:dialogFocus
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  onkeydown={onKeydown}
+>
   <div class="dialog">
     <div class="header">
       <h2>Broadcast groups</h2>
