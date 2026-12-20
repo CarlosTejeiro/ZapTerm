@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.15] - 2026-12-20
+
+### Changed
+- **More room around the terminal text.** The text no longer sits almost
+  against the left edge of the pane: the margin inside each terminal pane
+  is 12 px at the sides (was 6 px) and 6 px at the top (was 2 px). The
+  margin takes the terminal's own background colour.
+
 ## [1.9.14] - 2026-12-20
 
 ### Fixed

@@ -772,7 +772,7 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 2px 6px 6px;
+    padding: 6px 12px 8px;
   }
 
   .pw-overlay {
