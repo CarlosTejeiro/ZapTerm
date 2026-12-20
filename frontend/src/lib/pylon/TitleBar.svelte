@@ -4,6 +4,7 @@
   import { themeLabels } from '$lib/themes/index'
   import Icon from '$lib/icons/Icon.svelte'
   import MarkTile from '$lib/icons/MarkTile.svelte'
+  import { isMacHost } from '$lib/stores/localShellPlatform'
 
   interface MenuItem {
     label: string
@@ -254,8 +255,11 @@
   style:--item-hover-bg={theme.itemHoverBg}
   style:--text-primary={theme.textPrimary}
 >
-  <!-- Left: brand + active session -->
-  <div class="tb-left">
+  <!-- Left: brand + active session. On macOS the window keeps its native
+       frame (rounded corners, shadow) with the title bar laid over the page
+       (tauri.macos.conf.json), so the system's red/yellow/green buttons sit
+       here: leave them room. -->
+  <div class="tb-left" class:mac={isMacHost}>
     <MarkTile size={15} accent={theme.accent} paper={theme.appBg} />
 
     <span class="tb-wordmark" style:color={theme.textPrimary} style:font-family={theme.fontUi}>
@@ -324,32 +328,34 @@
       {/each}
     </nav>
 
-    <div class="tb-controls">
-      <button
-        class="tb-ctrl"
-        title="Minimize"
-        style:color={theme.textDim}
-        onclick={() => win.minimize()}
-      >
-        <Icon name="min" size={13} />
-      </button>
-      <button
-        class="tb-ctrl"
-        title="Maximize"
-        style:color={theme.textDim}
-        onclick={() => win.toggleMaximize()}
-      >
-        <Icon name="max" size={12} />
-      </button>
-      <button
-        class="tb-ctrl tb-ctrl-close"
-        title="Close"
-        style:color={theme.textDim}
-        onclick={() => win.close()}
-      >
-        <Icon name="x" size={13} />
-      </button>
-    </div>
+    {#if !isMacHost}
+      <div class="tb-controls">
+        <button
+          class="tb-ctrl"
+          title="Minimize"
+          style:color={theme.textDim}
+          onclick={() => win.minimize()}
+        >
+          <Icon name="min" size={13} />
+        </button>
+        <button
+          class="tb-ctrl"
+          title="Maximize"
+          style:color={theme.textDim}
+          onclick={() => win.toggleMaximize()}
+        >
+          <Icon name="max" size={12} />
+        </button>
+        <button
+          class="tb-ctrl tb-ctrl-close"
+          title="Close"
+          style:color={theme.textDim}
+          onclick={() => win.close()}
+        >
+          <Icon name="x" size={13} />
+        </button>
+      </div>
+    {/if}
   </div>
 </header>
 
@@ -372,6 +378,12 @@
     padding: 0 14px;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  /* The traffic lights: 14px in from the left (trafficLightPosition.x), three
+     buttons 20px apart, each about 14px wide. */
+  .tb-left.mac {
+    padding-left: 80px;
   }
 
   .tb-wordmark {
