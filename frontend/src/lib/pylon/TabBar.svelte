@@ -377,7 +377,7 @@
     border: none;
     cursor: pointer;
     padding: 2px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     color: inherit;
     display: inline-flex;
     align-items: center;
@@ -479,7 +479,7 @@
     z-index: 401;
     min-width: 150px;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
@@ -493,7 +493,7 @@
     cursor: pointer;
     text-align: left;
     padding: 6px 10px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     color: inherit;
     font: inherit;
   }

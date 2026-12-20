@@ -156,7 +156,7 @@
     max-width: 92vw;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: var(--zx-space-4);
     display: flex;
     flex-direction: column;
@@ -213,7 +213,7 @@
     flex: 1;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-2);
     color: var(--zx-text);
     font-family: var(--zx-font-mono);
@@ -231,7 +231,7 @@
   }
   .actions button {
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-3);
     font-size: 0.8rem;
     font-family: inherit;

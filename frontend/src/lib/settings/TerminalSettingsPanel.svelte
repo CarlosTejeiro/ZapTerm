@@ -225,7 +225,7 @@
   .select {
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.75rem;
     padding: 0.15rem 0.4rem;
@@ -258,7 +258,7 @@
     font-size: 0.7rem;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text-muted);
     cursor: pointer;
     font-family: inherit;

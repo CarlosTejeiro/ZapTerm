@@ -215,7 +215,7 @@
   .field input {
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-2);
     color: var(--zx-text);
     font-size: 0.85rem;
@@ -251,7 +251,7 @@
     background: var(--zx-accent);
     color: var(--zx-on-accent);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font-size: 0.78rem;
     font-family: inherit;
     font-weight: 600;
@@ -269,7 +269,7 @@
     background: transparent;
     color: var(--zx-text-muted);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font-size: 0.78rem;
     font-family: inherit;
     padding: 0.35rem 0.85rem;

@@ -124,7 +124,7 @@
     padding: 0.45rem 0.6rem;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     cursor: pointer;
   }
   .row input {
@@ -166,7 +166,7 @@
     background: var(--zx-accent);
     color: var(--zx-on-accent);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font-size: 0.78rem;
     font-family: inherit;
     font-weight: 600;

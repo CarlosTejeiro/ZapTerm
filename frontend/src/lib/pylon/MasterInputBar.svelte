@@ -212,7 +212,7 @@
     flex: 1;
     background: var(--mb-fill);
     border: 1px solid var(--mb-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 6px 10px;
     font-size: 13px;
     font-family: inherit;
@@ -236,7 +236,7 @@
 
   .mb-run {
     background: transparent;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 10px;
     font-size: 11px;
     font-weight: 600;

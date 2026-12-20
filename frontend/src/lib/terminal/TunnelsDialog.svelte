@@ -226,7 +226,7 @@
   .dialog {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     color: var(--zx-text);
     box-shadow: var(--zx-shadow);
     font-family: var(--zx-font-ui);
@@ -275,7 +275,7 @@
     gap: 0.5rem;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.4rem 0.6rem;
     font-size: 0.82rem;
     color: var(--zx-text);
@@ -306,7 +306,7 @@
     color: var(--zx-text-muted);
     background: color-mix(in srgb, var(--zx-warn) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--zx-warn) 25%, transparent);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius);
     padding: 0.45rem 0.6rem;
   }
 
@@ -395,7 +395,7 @@
   select {
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.85rem;
     padding: 0.35rem 0.5rem;
@@ -441,7 +441,7 @@
     font-size: 0.82rem;
     font-family: inherit;
     padding: 0.35rem 0.9rem;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     border: none;
     cursor: pointer;
   }

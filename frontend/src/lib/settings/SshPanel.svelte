@@ -176,7 +176,7 @@
     max-width: 100%;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.35rem 0.45rem;
     color: var(--zx-text);
     font-size: 0.85rem;
@@ -219,7 +219,7 @@
     width: 5rem;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.4rem;
     color: var(--zx-text);
     font-size: 0.82rem;

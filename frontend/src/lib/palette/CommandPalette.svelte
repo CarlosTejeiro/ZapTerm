@@ -214,7 +214,7 @@
     max-height: 70vh;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     display: flex;
     flex-direction: column;
@@ -298,7 +298,7 @@
     padding: 0.45rem 0.6rem;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
     text-align: left;
     color: inherit;
     cursor: pointer;

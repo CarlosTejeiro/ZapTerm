@@ -140,7 +140,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     box-shadow:
       0 12px 32px rgba(0, 0, 0, 0.55),
       0 0 0 1px rgba(0, 0, 0, 0.3);
@@ -172,7 +172,7 @@
     text-align: left;
     color: inherit;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font: inherit;
   }
 

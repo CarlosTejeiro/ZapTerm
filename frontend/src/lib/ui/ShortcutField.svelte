@@ -91,7 +91,7 @@
     min-width: 9rem;
     padding: 3px 8px;
     border: 1px solid;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     font-size: 11.5px;
     cursor: pointer;
     text-align: left;

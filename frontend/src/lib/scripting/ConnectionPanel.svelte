@@ -347,7 +347,7 @@
     flex-direction: column;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 12px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     color: var(--zx-text);
     font-family: var(--zx-font-ui);
@@ -445,7 +445,7 @@
     font-size: 11.5px;
     padding: 3px 10px;
     border: 1px solid var(--zx-border);
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
     white-space: nowrap;
     color: var(--zx-text);
   }
@@ -467,7 +467,7 @@
     place-items: center;
     width: 22px;
     height: 22px;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text-muted);
   }
   .icon:hover {
@@ -520,7 +520,7 @@
     gap: 8px;
     align-items: flex-start;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius);
     font-size: 12px;
     line-height: 1.45;
     color: var(--zx-text);
@@ -539,7 +539,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 2px;
     padding: 2px;
-    border-radius: 9px;
+    border-radius: var(--zx-radius);
     background: color-mix(in srgb, var(--zx-text) 7%, transparent);
   }
   .seg button {
@@ -550,7 +550,7 @@
     justify-content: center;
     gap: 6px;
     padding: 6px 8px;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     font-size: 12px;
     color: var(--zx-text-muted);
     white-space: nowrap;
@@ -574,7 +574,7 @@
   /* How to connect. */
   .setup {
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: var(--zx-radius);
     background: var(--fill);
     padding: 0 10px;
   }
@@ -590,7 +590,7 @@
     padding: 8px 0;
     font-size: 12px;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -614,7 +614,7 @@
     min-width: 0;
     margin: 0;
     padding: 8px 10px;
-    border-radius: 7px;
+    border-radius: var(--zx-radius);
     background: var(--zx-term-bg);
     color: var(--zx-term-fg);
     font-family: var(--zx-font-mono);
@@ -660,7 +660,7 @@
     gap: 5px;
     font-size: 11.5px;
     color: var(--zx-accent);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
   }
   .link:hover {
     text-decoration: underline;
@@ -670,7 +670,7 @@
     max-height: 14rem;
     overflow-y: auto;
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: var(--zx-radius);
     background: var(--fill);
   }
   .empty {

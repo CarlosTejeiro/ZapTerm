@@ -178,7 +178,7 @@
     background: var(--zx-surface-2);
     color: var(--zx-text);
     border: 1px solid var(--zx-border);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.32rem 0.75rem;
     font-size: 0.78rem;
     font-family: inherit;
@@ -197,7 +197,7 @@
     display: flex;
     flex-direction: column;
     border: 1px solid var(--zx-border);
-    border-radius: 0.4rem;
+    border-radius: var(--zx-radius);
     overflow: hidden;
   }
   .row {

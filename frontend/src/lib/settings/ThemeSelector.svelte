@@ -55,7 +55,7 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.4rem;
-    border-radius: 0.375rem;
+    border-radius: var(--zx-radius);
     border: 1px solid transparent;
     cursor: pointer;
     background: transparent;

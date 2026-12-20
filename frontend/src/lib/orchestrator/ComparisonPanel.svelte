@@ -624,7 +624,7 @@
     gap: 0.3rem;
     background: transparent;
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text-muted);
     font-size: 0.74rem;
     padding: 0.2rem 0.5rem;

@@ -419,7 +419,7 @@
     font-size: 12px;
     font-weight: 400;
     padding: 4px 10px;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     color: inherit;
     transition:
       color 0.1s,
@@ -437,7 +437,7 @@
     top: 32px;
     left: 0;
     min-width: 180px;
-    border-radius: 7px;
+    border-radius: var(--zx-radius);
     padding: 4px 0;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
     z-index: 200;

@@ -137,7 +137,7 @@
     overflow-y: auto;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     padding: 1.25rem;
     color: var(--zx-text);
@@ -178,7 +178,7 @@
     gap: 0.6rem;
     padding: 0.45rem 0.55rem;
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     background: var(--zx-body-bg);
   }
   .kind {
@@ -222,7 +222,7 @@
   .btn {
     background: transparent;
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text-muted);
     cursor: pointer;
     padding: 0.25rem 0.5rem;
@@ -240,7 +240,7 @@
     color: var(--zx-text-dim);
     cursor: pointer;
     padding: 0.2rem 0.35rem;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     flex-shrink: 0;
     display: inline-flex;
   }

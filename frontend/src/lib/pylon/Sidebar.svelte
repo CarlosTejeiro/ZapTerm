@@ -1118,7 +1118,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     padding: 0;
     flex-shrink: 0;
     transition:
@@ -1299,7 +1299,7 @@
   .sb-edit {
     margin-left: 0;
     padding: 2px 3px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     cursor: pointer;
     opacity: 0;
     display: inline-flex;
@@ -1430,7 +1430,7 @@
     align-items: center;
     justify-content: center;
     padding: 4px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     transition:
       background 0.1s,
       color 0.1s;

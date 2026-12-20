@@ -276,7 +276,7 @@
     max-width: 92vw;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: var(--zx-space-4);
     display: flex;
     flex-direction: column;
@@ -321,7 +321,7 @@
   input:not([type='checkbox']) {
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-2);
     color: var(--zx-text);
     font-size: 0.85rem;
@@ -347,7 +347,7 @@
     background: transparent;
     color: var(--zx-text-muted);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 0 var(--zx-space-2);
     font-size: 0.72rem;
     font-family: inherit;
@@ -375,7 +375,7 @@
     background: var(--zx-accent);
     color: var(--zx-on-accent);
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-3);
     font-size: 0.8rem;
     font-family: inherit;

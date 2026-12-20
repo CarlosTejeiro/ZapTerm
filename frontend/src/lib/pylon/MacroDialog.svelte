@@ -362,7 +362,7 @@
     max-width: 94vw;
     max-height: 88vh;
     overflow-y: auto;
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -381,7 +381,7 @@
   .name {
     flex: 1;
     min-width: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 8px;
     font-size: 12.5px;
     font-family: inherit;
@@ -394,7 +394,7 @@
     font-size: 11.5px;
   }
   .folder {
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 8px;
     font-size: 12px;
     font-family: inherit;
@@ -407,7 +407,7 @@
   .mode-btn {
     background: transparent;
     border: 1px solid;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 2px 10px;
     font-size: 11.5px;
     font-family: inherit;
@@ -417,7 +417,7 @@
     min-height: 160px;
     max-height: 320px;
     resize: vertical;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 7px 9px;
     font-size: 12px;
     line-height: 1.5;
@@ -470,7 +470,7 @@
   .btn {
     background: transparent;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 12px;
     font-size: 12px;
     font-family: inherit;
