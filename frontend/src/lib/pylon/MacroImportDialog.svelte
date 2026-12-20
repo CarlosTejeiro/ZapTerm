@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   /// Paste a MobaXterm macro and import it as one or more ZapTerm macros. Accepts
   /// both the "Macro edition" line list and the real `[Macros]` ini export
   /// (auto-detected). Parsing is live so the user sees how many macros/steps
@@ -187,6 +188,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

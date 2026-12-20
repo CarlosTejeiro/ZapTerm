@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   /**
    * SecureCRT-style "command window": paste a list of commands and dispatch
    * it line-by-line to any set of open sessions, with a configurable pause
@@ -88,6 +89,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

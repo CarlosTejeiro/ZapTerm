@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   import { onMount } from 'svelte'
   import Icon from '$lib/icons/Icon.svelte'
@@ -101,7 +102,14 @@
   }
 </script>
 
-<div class="overlay" role="dialog" aria-modal="true" tabindex="-1" onkeydown={onKeydown}>
+<div
+  use:dialogFocus
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  onkeydown={onKeydown}
+>
   <div class="dialog">
     <h2>Port forwards</h2>
 

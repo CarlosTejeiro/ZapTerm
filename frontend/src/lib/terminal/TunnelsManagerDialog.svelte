@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   /// Global tunnels manager: every active port-forward across all sessions,
   /// with a stop button each. Add new forwards from a pane's Tunnels button.
@@ -65,6 +66,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   import { errorText } from '$lib/bridge/errors'
   /// Centered modal to create or edit a macro from the sidebar Macros section.
   /// Hosts the shared MacroStepEditor plus name/colour. Saving is delegated to
@@ -209,6 +210,7 @@
 </script>
 
 <div
+  use:dialogFocus
   class="overlay"
   role="dialog"
   aria-modal="true"

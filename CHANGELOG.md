@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.18] - 2026-12-20
+
+### Fixed
+- **Escape closes dialogs again.** New Session, the SFTP browser, Settings,
+  Quick Connect and the other dialogs only heard Escape while the focus was
+  inside them, and opening one left the focus on the button or the terminal
+  behind it: Escape did nothing, and with the terminal focused it, and
+  anything typed, could reach the shell. A dialog now takes the focus when it
+  opens and gives it back when it closes, so after closing one you can
+  keep typing in the terminal.
+
 ## [1.9.17] - 2026-12-20
 
 ### Fixed

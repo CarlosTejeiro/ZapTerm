@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '$lib/ui/dialogFocus'
   /// Automation activity: what scripts, notebooks and AI assistants sent — or
   /// tried to send — through ZapTerm, read from the text file the backend
   /// keeps. Counters and a 14-day strip on top (both filter the list), then
@@ -198,7 +199,7 @@
   }
 </script>
 
-<div class="overlay" role="presentation" onkeydown={onKeydown}>
+<div use:dialogFocus class="overlay" role="presentation" onkeydown={onKeydown}>
   <div
     class="dialog"
     class:large
