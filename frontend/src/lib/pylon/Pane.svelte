@@ -695,7 +695,7 @@
     font-weight: 700;
     line-height: 1;
     padding: 2px 6px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius-sm);
     font-family: var(--zx-font-mono);
     cursor: default;
     color: var(--zx-term-fg);
@@ -734,7 +734,7 @@
     justify-content: center;
     line-height: 1;
     padding: 3px 7px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     opacity: 0.9;
     transition:
       opacity 0.1s,
@@ -792,7 +792,7 @@
     user-select: none;
     outline: 2px dashed transparent;
     outline-offset: -8px;
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     transition: outline-color 0.1s;
   }
   /* A session dragged from the sidebar is over this pane. */
@@ -853,7 +853,7 @@
   .pw-input {
     width: 100%;
     background: rgba(255, 255, 255, 0.06);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 7px 10px;
     font-size: 13px;
     outline: none;
@@ -868,7 +868,7 @@
   .pw-btn {
     width: 100%;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 8px;
     font-size: 12.5px;
     font-weight: 600;

@@ -232,7 +232,7 @@
   .modal {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     width: 42rem;
     max-width: 95vw;
     max-height: 85vh;
@@ -293,7 +293,7 @@
     text-align: left;
     background: transparent;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.35rem 0.6rem;
     color: var(--zx-text-muted);
     font-size: 0.8rem;

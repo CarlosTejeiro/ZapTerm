@@ -281,7 +281,7 @@
     max-width: 92vw;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: var(--zx-space-4);
     display: flex;
     flex-direction: column;
@@ -337,7 +337,7 @@
     line-height: 1.45;
     background: color-mix(in srgb, var(--zx-text) 5%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     padding: var(--zx-space-2);
     color: var(--zx-text-muted);
   }
@@ -361,7 +361,7 @@
   }
   .actions button {
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-3);
     font-size: 0.8rem;
     font-family: inherit;

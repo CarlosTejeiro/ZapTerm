@@ -165,7 +165,7 @@
     flex-direction: column;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     color: var(--zx-text);
     font-family: var(--zx-font-ui);
@@ -228,7 +228,7 @@
     border: 1px solid var(--zx-border);
     background: transparent;
     color: var(--zx-text-muted);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 2px 8px;
     font-size: 11.5px;
     font-family: inherit;
@@ -287,7 +287,7 @@
     overflow: auto;
     background: var(--zx-term-bg);
     color: var(--zx-term-fg);
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     font-family: var(--zx-font-mono);
     font-size: 11.5px;
     line-height: 1.45;

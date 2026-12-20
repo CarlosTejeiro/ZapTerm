@@ -33,6 +33,8 @@ export interface PylonTheme {
 
   // Borders
   border: string
+  /** Corner radius of cards, lists and menus. Controls (buttons, inputs)
+   *  use 4px less, dialogs and the terminal card 4px more. */
   radius: string
 
   // Status / connection
@@ -126,7 +128,7 @@ export const parchment: PylonTheme = {
   textDim: '#887d69',
 
   border: 'rgba(82,68,40,0.16)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#3b885b',
   warn: '#a77924',
@@ -189,7 +191,7 @@ export const porcelain: PylonTheme = {
   textDim: '#677282',
 
   border: 'rgba(40,60,90,0.22)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#23885a',
   warn: '#b5770f',
@@ -252,7 +254,7 @@ export const midnight: PylonTheme = {
   textDim: '#7b8796',
 
   border: 'rgba(190,215,255,0.18)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#5fb784',
   warn: '#d8b16a',
@@ -315,7 +317,7 @@ export const obsidian: PylonTheme = {
   textDim: '#727888',
 
   border: 'rgba(205,210,255,0.14)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#5fb784',
   warn: '#d8b16a',
@@ -378,7 +380,7 @@ export const graphite: PylonTheme = {
   textDim: '#7e8794',
 
   border: 'rgba(215,225,240,0.16)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#63bd8a',
   warn: '#d8b16a',
@@ -441,7 +443,7 @@ export const copper: PylonTheme = {
   textDim: '#887d71',
 
   border: 'rgba(255,228,200,0.16)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#6fbf8d',
   warn: '#d8b16a',
@@ -504,7 +506,7 @@ export const dusk: PylonTheme = {
   textDim: '#847d95',
 
   border: 'rgba(232,218,255,0.16)',
-  radius: '7px',
+  radius: '10px',
 
   ok: '#6fbf8d',
   warn: '#d8b16a',

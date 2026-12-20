@@ -324,7 +324,7 @@
   .dialog {
     width: 480px;
     max-width: 94vw;
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -341,7 +341,7 @@
     line-height: 1.4;
   }
   .name {
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 8px;
     font-size: 12.5px;
     font-family: inherit;
@@ -351,14 +351,14 @@
     min-height: 160px;
     max-height: 320px;
     resize: vertical;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 7px 9px;
     font-size: 12px;
     line-height: 1.5;
     outline: none;
   }
   .vault-box {
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
     padding: 8px 10px;
     display: flex;
     flex-direction: column;
@@ -378,7 +378,7 @@
     font-size: 11.5px;
   }
   .vault-pick select {
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 6px;
     font-size: 11.5px;
     font-family: inherit;
@@ -391,7 +391,7 @@
   .vfield {
     flex: 1;
     min-width: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 7px;
     font-size: 12px;
     font-family: inherit;
@@ -415,7 +415,7 @@
   .btn {
     background: transparent;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 12px;
     font-size: 12px;
     font-family: inherit;

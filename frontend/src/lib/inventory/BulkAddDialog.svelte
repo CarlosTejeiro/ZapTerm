@@ -417,7 +417,7 @@
     max-height: 90vh;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: var(--zx-space-4);
     display: flex;
     flex-direction: column;
@@ -480,7 +480,7 @@
     resize: vertical;
     background: color-mix(in srgb, var(--zx-text) 5%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-2);
     color: var(--zx-text);
     font-family: var(--zx-font-mono);
@@ -499,7 +499,7 @@
     gap: 0.4rem;
     padding: var(--zx-space-2);
     border: 1px solid var(--zx-border);
-    border-radius: 8px;
+    border-radius: var(--zx-radius);
     background: color-mix(in srgb, var(--zx-text) 3%, transparent);
   }
   .label {
@@ -522,7 +522,7 @@
     min-width: 0;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem var(--zx-space-2);
     color: var(--zx-text);
     font-family: inherit;
@@ -543,7 +543,7 @@
     overflow: auto;
     max-height: 14rem;
     border: 1px solid var(--zx-border);
-    border-radius: 6px;
+    border-radius: var(--zx-radius);
   }
   table {
     width: 100%;
@@ -607,7 +607,7 @@
   }
   button {
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: var(--zx-space-1) var(--zx-space-3);
     font-size: 0.8rem;
     font-family: inherit;

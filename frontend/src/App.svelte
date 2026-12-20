@@ -222,6 +222,8 @@
     set('--zx-on-accent', theme.onAccent)
     set('--zx-border', theme.border)
     set('--zx-radius', theme.radius)
+    set('--zx-radius-sm', `calc(${theme.radius} - 4px)`)
+    set('--zx-radius-lg', `calc(${theme.radius} + 4px)`)
     set('--zx-hover-bg', theme.itemHoverBg)
     set('--zx-active-bg', theme.itemActiveBg)
     set('--zx-active-border', theme.itemActiveBorder)
@@ -2481,7 +2483,7 @@
 
   .about-modal {
     width: 360px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     overflow: hidden;
   }
@@ -2500,7 +2502,7 @@
     cursor: pointer;
     font-size: 13px;
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     color: inherit;
     transition: background 0.1s;
   }

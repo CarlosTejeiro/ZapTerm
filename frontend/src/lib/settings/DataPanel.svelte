@@ -203,7 +203,7 @@
     background: var(--zx-accent);
     color: var(--zx-on-accent);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font-size: 0.78rem;
     font-family: inherit;
     font-weight: 600;
@@ -221,7 +221,7 @@
     background: transparent;
     color: var(--zx-text-muted);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     font-size: 0.78rem;
     font-family: inherit;
     padding: 0.35rem 0.85rem;

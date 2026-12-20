@@ -86,7 +86,7 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid;
-    border-radius: 8px;
+    border-radius: var(--zx-radius);
     padding: 0.55rem 0.7rem 0.55rem 0.65rem;
     min-width: 260px;
     max-width: 360px;

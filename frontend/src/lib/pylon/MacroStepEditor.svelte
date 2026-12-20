@@ -223,7 +223,7 @@
   .m-kind {
     width: 4.6rem;
     flex-shrink: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 4px;
     font-size: 11px;
     font-family: var(--zx-font-mono);
@@ -232,7 +232,7 @@
   .m-in {
     flex: 1;
     min-width: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 6px;
     font-size: 11.5px;
     font-family: var(--zx-font-mono);
@@ -241,7 +241,7 @@
   .m-ms {
     width: 4.2rem;
     flex-shrink: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 4px;
     font-size: 11.5px;
     outline: none;
@@ -270,7 +270,7 @@
   .m-vault {
     width: 5.4rem;
     flex-shrink: 0;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 4px 4px;
     font-size: 11px;
     font-family: inherit;
@@ -287,7 +287,7 @@
   .m-add {
     align-self: flex-start;
     background: transparent;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 3px 10px;
     font-size: 11.5px;
     font-family: inherit;

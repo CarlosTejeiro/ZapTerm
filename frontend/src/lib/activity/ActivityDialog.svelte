@@ -454,7 +454,7 @@
     height: 86vh;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 12px;
+    border-radius: var(--zx-radius-lg);
     display: flex;
     flex-direction: column;
     color: var(--zx-text);
@@ -538,7 +538,7 @@
     color: var(--zx-text-muted);
     padding: 0.32rem 0.6rem;
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-sm);
     white-space: nowrap;
   }
   .icon {
@@ -590,7 +590,7 @@
     padding: 0.65rem 0.75rem;
     min-height: 4.6rem;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--zx-radius);
     background: var(--fill);
     transition:
       border-color 0.12s,
@@ -646,7 +646,7 @@
     gap: 0.3rem;
     padding: 0.6rem 0.75rem 0.5rem;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--zx-radius);
     background: var(--fill);
     min-width: 0;
   }
@@ -722,7 +722,7 @@
     display: inline-flex;
     padding: 2px;
     gap: 2px;
-    border-radius: 9px;
+    border-radius: var(--zx-radius);
     background: color-mix(in srgb, var(--zx-text) 7%, transparent);
   }
   .seg button {
@@ -732,7 +732,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.25rem 0.6rem;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text-muted);
     white-space: nowrap;
   }
@@ -749,7 +749,7 @@
     height: 1.9rem;
     box-sizing: border-box;
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-sm);
     background: transparent;
     color: var(--zx-text-muted);
     font-family: inherit;
@@ -844,7 +844,7 @@
   }
   .visit {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--zx-radius);
     background: var(--fill);
     overflow: hidden;
     flex-shrink: 0;

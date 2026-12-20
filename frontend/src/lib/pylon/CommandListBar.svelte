@@ -1017,7 +1017,7 @@
     gap: 7px;
     height: 26px;
     padding: 0 9px 0 8px;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text);
@@ -1098,7 +1098,7 @@
     gap: 5px;
     height: 26px;
     padding: 0 9px;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     border: 1px dashed var(--border);
     background: transparent;
     color: var(--dim);
@@ -1126,7 +1126,7 @@
     overflow-y: auto;
     padding: 4px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--zx-radius);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   }
   .recent-item {
@@ -1135,7 +1135,7 @@
     font-family: var(--mono);
     padding: 4px 8px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     background: transparent;
     color: var(--text);
     cursor: pointer;
@@ -1177,7 +1177,7 @@
     display: flex;
     flex-direction: column;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
     z-index: 30;
     overflow: hidden;
@@ -1226,7 +1226,7 @@
     gap: 6px;
     height: 30px;
     padding: 0 12px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius-sm);
     border: 1px solid var(--c);
     background: transparent;
     color: var(--c);
@@ -1248,7 +1248,7 @@
     margin: 0 14px 8px;
     padding: 0 10px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--zx-radius-sm);
     color: var(--dim);
   }
   .search:focus-within {
@@ -1297,7 +1297,7 @@
     text-align: left;
     border: none;
     background: transparent;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     padding: 6px 8px;
     cursor: pointer;
     color: var(--text);
@@ -1306,7 +1306,7 @@
   .item-row {
     position: relative;
     display: flex;
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
   }
   .item-row.active {
     background: var(--hover);
@@ -1323,7 +1323,7 @@
     font-size: 11px;
     font-weight: 600;
     padding: 2px 8px;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     border: 1px solid var(--border);
     background: var(--bg, transparent);
     color: var(--dim);
@@ -1349,7 +1349,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
   }
   .recent-row:hover {
     background: var(--hover);
@@ -1489,7 +1489,7 @@
   .field input {
     height: 30px;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--zx-radius-sm);
     padding: 0 9px;
     background: transparent;
     color: var(--text);
@@ -1510,7 +1510,7 @@
   .preview {
     margin: 0;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius);
     background: #20212b;
     color: #d6d8e0;
     font-family: var(--mono);
@@ -1528,7 +1528,7 @@
   .primary-btn {
     height: 32px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: var(--zx-radius-sm);
     font-weight: 500;
     font-size: 12.5px;
     font-family: inherit;
@@ -1596,7 +1596,7 @@
     font-size: 11.5px;
     font-weight: 600;
     padding: 3px 10px;
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
     border: 1px solid var(--c, var(--border));
     background: transparent;
     color: var(--text);

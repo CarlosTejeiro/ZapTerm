@@ -185,7 +185,7 @@
     flex-direction: column;
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     font-family: var(--zx-font-ui);
     color: var(--zx-text);
@@ -212,7 +212,7 @@
     cursor: pointer;
     color: var(--zx-text-dim);
     padding: 4px;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     display: flex;
   }
   .close-btn:hover {
@@ -286,7 +286,7 @@
     font-size: 10px;
     color: var(--zx-text-dim);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     padding: 0 4px;
     flex-shrink: 0;
     max-width: 70px;
@@ -309,7 +309,7 @@
     background: var(--zx-body-bg);
     color: var(--zx-text);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-sm);
     padding: 8px 10px;
     font-family: var(--zx-font-mono);
     font-size: 12.5px;
@@ -340,7 +340,7 @@
     background: var(--zx-body-bg);
     color: var(--zx-text);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     padding: 3px 6px;
     font-family: var(--zx-font-mono);
     font-size: 12px;
@@ -370,7 +370,7 @@
     background: transparent;
     color: var(--zx-text-muted);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     font-size: 12.5px;
     font-family: inherit;
     padding: 6px 14px;

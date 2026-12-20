@@ -1789,7 +1789,7 @@
   .paste-confirm {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     box-shadow: var(--zx-shadow);
     color: var(--zx-text);
     font-family: var(--zx-font-ui);
@@ -1816,7 +1816,7 @@
   .paste-confirm-preview {
     background: var(--zx-term-bg);
     border: 1px solid var(--zx-border);
-    border-radius: 5px;
+    border-radius: var(--zx-radius);
     padding: var(--zx-space-2) var(--zx-space-3);
     font-family: var(--zx-font-mono);
     font-size: 0.78rem;
@@ -1835,7 +1835,7 @@
   .paste-confirm-actions .btn {
     padding: var(--zx-space-1) var(--zx-space-3);
     font-size: 0.8rem;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     border: 0;
     background: var(--zx-hover-bg);
     color: var(--zx-text-muted);
@@ -1875,7 +1875,7 @@
     flex: 1;
     background: var(--term-bg, var(--zx-term-bg));
     border: 1px solid color-mix(in srgb, var(--zx-term-fg) 12%, transparent);
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 0.1rem 0.4rem;
     color: var(--zx-term-fg);
     font-size: 0.8rem;
@@ -1975,7 +1975,7 @@
   .search-toggle {
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
     cursor: pointer;
     color: var(--zx-term-dim);
     padding: 0.05rem 0.3rem;
@@ -2135,7 +2135,7 @@
     background: var(--zx-term-warn);
     color: var(--term-bg, var(--zx-term-bg));
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 0.2rem 0.7rem;
     font-size: 0.78rem;
     font-weight: 600;

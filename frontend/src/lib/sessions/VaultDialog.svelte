@@ -239,7 +239,7 @@
     max-width: 94vw;
     max-height: 88vh;
     overflow-y: auto;
-    border-radius: 10px;
+    border-radius: var(--zx-radius-lg);
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -268,7 +268,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    border-radius: 6px;
+    border-radius: var(--zx-radius-sm);
     padding: 6px 8px;
   }
   .meta {
@@ -288,7 +288,7 @@
   .iaction {
     background: transparent;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 3px 8px;
     font-size: 11.5px;
     font-family: inherit;
@@ -304,7 +304,7 @@
     gap: 8px;
   }
   .in {
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 8px;
     font-size: 12.5px;
     font-family: inherit;
@@ -322,7 +322,7 @@
   .btn {
     background: transparent;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zx-radius-sm);
     padding: 5px 12px;
     font-size: 12px;
     font-family: inherit;

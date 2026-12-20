@@ -1130,7 +1130,7 @@
   .dialog {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     padding: 1.5rem;
     width: 42rem;
     max-width: 95vw;
@@ -1208,7 +1208,7 @@
   textarea {
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.85rem;
     padding: 0.35rem 0.5rem;
@@ -1268,7 +1268,7 @@
     font-size: 0.82rem;
     font-family: inherit;
     padding: 0.35rem 0.9rem;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     border: none;
     cursor: pointer;
   }
@@ -1308,7 +1308,7 @@
   .pick-btn {
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-family: inherit;
     font-size: 0.78rem;
@@ -1325,7 +1325,7 @@
   .login-script {
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius);
     padding: 0.5rem 0.7rem;
   }
 
@@ -1451,7 +1451,7 @@
     background: transparent;
     color: var(--zx-text-muted);
     border: 1px dashed var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.7rem;
     font-size: 0.78rem;
     cursor: pointer;

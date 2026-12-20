@@ -241,7 +241,7 @@
     width: 16rem;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.4rem;
     color: var(--zx-text);
     font-size: 0.82rem;
@@ -251,7 +251,7 @@
     background: color-mix(in srgb, var(--zx-err) 15%, transparent);
     color: var(--zx-err);
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.7rem;
     font-size: 0.78rem;
     cursor: pointer;
@@ -280,7 +280,7 @@
     background: color-mix(in srgb, var(--zx-accent) 15%, transparent);
     color: var(--zx-accent);
     border: 1px solid color-mix(in srgb, var(--zx-accent) 30%, transparent);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.65rem;
     font-size: 0.78rem;
     cursor: pointer;

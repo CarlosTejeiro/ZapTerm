@@ -141,7 +141,7 @@
   .dialog {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: 0.5rem;
+    border-radius: var(--zx-radius-lg);
     padding: 1.5rem;
     width: 380px;
     display: flex;
@@ -182,7 +182,7 @@
   .field select {
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.875rem;
     padding: 0.4rem 0.6rem;
@@ -222,7 +222,7 @@
   .btn-connect {
     padding: 0.35rem 0.9rem;
     font-size: 0.8rem;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     border: none;
     cursor: pointer;
     font-family: inherit;

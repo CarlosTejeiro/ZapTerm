@@ -29,7 +29,11 @@
   --zx-accent-2: #ffb347;
   --zx-on-accent: #06111f;
   --zx-border: rgba(190, 215, 255, 0.18);
-  --zx-radius: 7px;
+  /* Radius scale: controls / cards and menus / dialogs. App.svelte derives
+     sm and lg from the theme's radius (4px less / 4px more). */
+  --zx-radius-sm: 6px;
+  --zx-radius: 10px;
+  --zx-radius-lg: 14px;
   --zx-hover-bg: rgba(190, 215, 255, 0.07);
   --zx-active-bg: color-mix(in srgb, #4aa3ff 10%, transparent);
   --zx-active-border: #4aa3ff;

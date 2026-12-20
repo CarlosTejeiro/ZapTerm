@@ -705,7 +705,7 @@
   .dialog {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     color: var(--zx-text);
     box-shadow: var(--zx-shadow);
     font-family: var(--zx-font-ui);
@@ -752,7 +752,7 @@
     flex: 1;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.85rem;
     padding: 0.35rem 0.55rem;
@@ -772,7 +772,7 @@
     gap: 0.3rem;
     padding: 0.35rem 0.7rem;
     font-size: 0.8rem;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     border: 1px solid var(--zx-border);
     background: var(--zx-surface-2);
     color: var(--zx-text);
@@ -815,7 +815,7 @@
     align-items: center;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius);
     padding: 0.5rem 0.6rem;
   }
 
@@ -841,7 +841,7 @@
     flex: 1;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     color: var(--zx-text);
     font-size: 0.82rem;
     padding: 0.3rem 0.5rem;
@@ -873,7 +873,7 @@
     overflow: auto;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius);
   }
 
   table {
@@ -953,7 +953,7 @@
     gap: 0.3rem;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius);
     padding: 0.45rem 0.6rem;
   }
 

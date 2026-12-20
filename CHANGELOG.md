@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.16] - 2026-12-20
+
+### Changed
+- **Rounder corners, on one scale.** The app used more than twenty
+  different corner radii (2 px to 12 px, in px and rem). They now follow
+  three steps taken from the theme: 6 px for buttons, inputs and rows
+  inside dialogs, 10 px for tabs, sidebar rows, cards, menus and toasts,
+  and 14 px for dialogs and the terminal card. Small inline badges, key caps and code snippets keep
+  their tight corners.
+
 ## [1.9.15] - 2026-12-20
 
 ### Changed

@@ -448,7 +448,7 @@
   .card {
     background: color-mix(in srgb, var(--zx-text) 4%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius, 7px);
+    border-radius: var(--zx-radius);
     padding: 0.8rem 0.9rem 0.9rem;
   }
 
@@ -522,7 +522,7 @@
     background: color-mix(in srgb, var(--zx-accent) 14%, transparent);
     color: var(--zx-accent);
     border: 1px solid color-mix(in srgb, var(--zx-accent) 30%, transparent);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.65rem;
     font-size: 0.78rem;
     font-family: inherit;
@@ -572,7 +572,7 @@
     padding: 0.35rem 0.6rem;
     background: color-mix(in srgb, var(--zx-text) 4%, transparent);
     border: 1px solid var(--zx-border);
-    border-radius: 4px;
+    border-radius: var(--zx-radius-sm);
   }
   .rule-row.selected {
     border-color: var(--zx-accent);
@@ -672,7 +672,7 @@
   .field input {
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.35rem 0.5rem;
     color: var(--zx-text);
     font-size: 0.82rem;
@@ -727,7 +727,7 @@
     height: 1.6rem;
     padding: 0.1rem;
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     background: var(--zx-surface-2);
     cursor: pointer;
   }
@@ -741,7 +741,7 @@
     font-size: 0.8rem;
     background: var(--zx-term-bg);
     color: var(--zx-term-fg);
-    border-radius: 0.3rem;
+    border-radius: var(--zx-radius);
     padding: 0.5rem 0.65rem;
     white-space: pre-wrap;
     word-break: break-all;

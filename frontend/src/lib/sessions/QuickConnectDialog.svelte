@@ -158,7 +158,7 @@
   .dialog {
     background: var(--zx-surface);
     border: 1px solid var(--zx-border);
-    border-radius: var(--zx-radius);
+    border-radius: var(--zx-radius-lg);
     width: 22rem;
     display: flex;
     flex-direction: column;
@@ -216,7 +216,7 @@
     font-size: 0.72rem;
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     cursor: pointer;
     color: var(--zx-text-muted);
     font-family: inherit;
@@ -246,7 +246,7 @@
   .input {
     background: var(--zx-surface-2);
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.5rem;
     color: var(--zx-text);
     font-size: 0.8rem;
@@ -288,7 +288,7 @@
   .btn-secondary {
     background: transparent;
     border: 1px solid var(--zx-border);
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.75rem;
     color: var(--zx-text-muted);
     font-size: 0.8rem;
@@ -303,7 +303,7 @@
   .btn-primary {
     background: var(--zx-accent);
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--zx-radius-sm);
     padding: 0.3rem 0.75rem;
     color: var(--zx-on-accent);
     font-size: 0.8rem;
