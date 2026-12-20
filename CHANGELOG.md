@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.10] - 2026-12-20
+
+### Fixed
+- **Command hints no longer show up inside full-screen programs.** In less,
+  vim, htop or tmux, a key such as `n` (next match in less) brought up a grey
+  hint (`nslookup`), and the right arrow then typed the rest of it into the
+  program. Now hints, the Ctrl+Space list and the right arrow stay out of the
+  way until the program exits, and what you type in it is not learnt as a
+  command.
+
 ## [1.9.9] - 2026-12-20
 
 ### Fixed
