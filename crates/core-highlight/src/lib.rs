@@ -124,66 +124,70 @@ impl Highlighter {
 
     /// Apply highlighting to a raw terminal data chunk.
     ///
-    /// ANSI escape sequences already present in the input are stripped first so
-    /// that our injected codes don't interfere with them. The returned bytes are
-    /// valid UTF-8 / ANSI for xterm.js.
+    /// Rules match the text alone: escape sequences already in the input
+    /// (colours, cursor moves, erases, window titles…) are set aside first.
+    /// The output is the input with only colour codes added around the
+    /// matches: every other byte reaches xterm.js unchanged and in order, so
+    /// a shell's redraw (a command recalled from history, a prompt) is never
+    /// broken by a match next to or inside it.
     pub fn apply(&self, input: &[u8]) -> Vec<u8> {
         if self.rules.is_empty() {
             return input.to_vec();
         }
         let text = String::from_utf8_lossy(input);
-        let mut out = String::with_capacity(text.len() + 64);
-        // Process line by line so \r\n is preserved correctly.
-        for segment in text.split_inclusive('\n') {
-            out.push_str(&self.highlight_segment(segment));
-        }
-        out.into_bytes()
-    }
+        let (clean, map) = strip_ansi_mapped(&text);
 
-    fn highlight_segment(&self, segment: &str) -> String {
-        // Strip existing ANSI sequences to get the clean text we match against,
-        // keeping a byte-offset map back into the original segment so we can
-        // copy through the server's own colouring outside of our matches.
-        let (clean, map) = strip_ansi_mapped(segment);
-
-        // Collect non-overlapping matches sorted by start position.
-        // First rule in sort_order wins if ranges overlap.
+        // Match line by line, so `^` is the start of a line and no match
+        // runs on into the next one. Non-overlapping, sorted by start: the
+        // first rule in sort_order wins where ranges overlap.
         let mut spans: Vec<(usize, usize, &CompiledRule)> = vec![];
-        for cr in &self.rules {
-            for m in cr.regex.find_iter(&clean) {
-                let (s, e) = (m.start(), m.end());
-                let overlaps = spans.iter().any(|(ms, me, _)| s < *me && e > *ms);
-                if !overlaps {
-                    spans.push((s, e, cr));
+        let mut line_start = 0usize;
+        for line in clean.split_inclusive('\n') {
+            let first = spans.len();
+            for cr in &self.rules {
+                for m in cr.regex.find_iter(line) {
+                    let (s, e) = (line_start + m.start(), line_start + m.end());
+                    let overlaps = spans[first..].iter().any(|(ms, me, _)| s < *me && e > *ms);
+                    if !m.is_empty() && !overlaps {
+                        spans.push((s, e, cr));
+                    }
                 }
             }
+            spans[first..].sort_by_key(|(s, _, _)| *s);
+            line_start += line.len();
         }
         if spans.is_empty() {
-            return segment.to_string();
+            return text.into_owned().into_bytes();
         }
-        spans.sort_by_key(|(s, _, _)| *s);
 
-        // Reconstruct the segment with ANSI highlight codes injected. Text
-        // *between* matches is copied from the original `segment` (preserving
-        // the server's ANSI styling); the matched text itself is copied from
-        // `clean` so the highlight colour applies uniformly. All slices use
-        // `.get(..)` so a future change to the index sources can never panic on
-        // a char boundary.
-        let mut out = String::with_capacity(segment.len() + spans.len() * 24);
-        let mut cursor = 0usize;
-        for (start, end, cr) in &spans {
-            if cursor < *start {
-                out.push_str(segment.get(map[cursor]..map[*start]).unwrap_or(""));
+        // Copy the input, opening the rule's colour before each match and
+        // resetting after it. An escape sequence inside a match (the shell
+        // underlining part of a path, a cursor move) is copied too, and the
+        // colour opened again after it, in case it changed the colour. All
+        // slices use `.get(..)`: offsets come from `map`, and a mistake there
+        // must never panic in the output path.
+        let mut out = String::with_capacity(text.len() + spans.len() * 24);
+        let mut copied = 0usize; // bytes of `text` already in `out`
+        for (start, end, cr) in spans {
+            let open = build_open_code(&cr.rule);
+            out.push_str(text.get(copied..map[start]).unwrap_or(""));
+            out.push_str(&open);
+            let mut run = map[start];
+            for i in start..end - 1 {
+                // A gap in the map between two text bytes is an escape
+                // sequence. (Bytes of one character are always contiguous.)
+                if map[i + 1] != map[i] + 1 {
+                    out.push_str(text.get(run..map[i + 1]).unwrap_or(""));
+                    out.push_str(&open);
+                    run = map[i + 1];
+                }
             }
-            out.push_str(&build_open_code(&cr.rule));
-            out.push_str(clean.get(*start..*end).unwrap_or(""));
+            copied = map[end - 1] + 1;
+            out.push_str(text.get(run..copied).unwrap_or(""));
             out.push_str("\x1b[0m");
-            cursor = *end;
         }
-        if cursor < clean.len() {
-            out.push_str(segment.get(map[cursor]..).unwrap_or(""));
-        }
-        out
+        out.push_str(text.get(copied..).unwrap_or(""));
+        out.into_bytes()
     }
 }
 
@@ -191,37 +195,68 @@ impl Highlighter {
 // ANSI helpers
 // ---------------------------------------------------------------------------
 
-/// Remove ANSI escape sequences from a string (CSI + 2-char sequences),
-/// returning the clean text together with a byte-offset map back into `s`.
+/// Set aside the escape sequences of `s`, returning its text together with a
+/// map back into `s`.
 ///
-/// `map` has `clean.len() + 1` entries: `map[i]` is the byte offset in `s`
-/// that the i-th byte of the clean string originated from, and
-/// `map[clean.len()]` is `s.len()`. Every entry is a valid char boundary in
-/// `s`, so slicing `s` at any `map[..]` value is always safe.
+/// Recognised as escape sequences (ECMA-48, as xterm.js reads them):
+/// - CSI `ESC [` … up to a final byte 0x40–0x7E (colours, cursor moves,
+///   erases);
+/// - OSC `ESC ]` … up to BEL or ST (`ESC \`): window titles, hyperlinks;
+/// - DCS, SOS, PM and APC (`ESC P`, `ESC X`, `ESC ^`, `ESC _`) up to ST;
+/// - `ESC` + intermediate bytes 0x20–0x2F + one final byte (`ESC ( B`);
+/// - any other `ESC` + one character.
+///
+/// A sequence cut off at the end of `s` runs to the end. Control characters
+/// such as CR, BS or BEL are one byte each and stay in the text.
+///
+/// `map` has `clean.len() + 1` entries: `map[i]` is the offset in `s` of the
+/// i-th byte of `clean` (text is copied byte for byte, so the bytes of one
+/// character map to consecutive offsets), and `map[clean.len()]` is
+/// `s.len()`.
 fn strip_ansi_mapped(s: &str) -> (String, Vec<usize>) {
     let mut out = String::with_capacity(s.len());
     let mut map: Vec<usize> = Vec::with_capacity(s.len() + 1);
     let mut iter = s.char_indices().peekable();
     while let Some((off, c)) = iter.next() {
-        if c == '\x1b' {
-            // Consume the escape sequence.
-            if matches!(iter.peek(), Some((_, '['))) {
-                iter.next(); // consume '['
-                             // Consume until a final byte (0x40–0x7E).
+        if c != '\x1b' {
+            map.extend(off..off + c.len_utf8());
+            out.push(c);
+            continue;
+        }
+        match iter.next() {
+            None => {}
+            // CSI: parameters and intermediates, then the final byte.
+            Some((_, '[')) => {
                 for (_, ch) in iter.by_ref() {
                     if ('\x40'..='\x7e').contains(&ch) {
                         break;
                     }
                 }
-            } else {
-                // Two-character escape sequence: consume one more char.
+            }
+            // A string: OSC ends at BEL or ST, the others at ST only.
+            Some((_, kind @ (']' | 'P' | 'X' | '^' | '_'))) => {
+                while let Some((_, ch)) = iter.next() {
+                    if ch == '\x07' && kind == ']' {
+                        break;
+                    }
+                    if ch == '\u{9c}' {
+                        break;
+                    }
+                    if ch == '\x1b' && matches!(iter.peek(), Some((_, '\\'))) {
+                        iter.next();
+                        break;
+                    }
+                }
+            }
+            // Intermediate bytes, then one final byte.
+            Some((_, ' '..='/')) => {
+                while matches!(iter.peek(), Some((_, ' '..='/'))) {
+                    iter.next();
+                }
                 iter.next();
             }
-        } else {
-            for _ in 0..c.len_utf8() {
-                map.push(off);
-            }
-            out.push(c);
+            // Any other two-character sequence.
+            Some(_) => {}
         }
     }
     map.push(s.len());
@@ -348,6 +383,112 @@ mod tests {
         assert!(compile("(unclosed", false).is_ok());
         assert!(compile("", false).is_err());
         assert!(compile(&"a".repeat(MAX_PATTERN_LEN + 1), false).is_err());
+    }
+
+    /// The built-in "Unix path" rule (migration 026), which matches the paths
+    /// a shell echoes back, inside its own redraw sequences.
+    const PATH_RULE: &str = r"(?:^|\s)~?/[\w.@+-]+(?:/[\w.@+-]+)*/?";
+    const TEAL: &str = "\x1b[38;2;94;234;212m";
+
+    /// `s` without its SGR (colour) sequences: what is left is every byte
+    /// that moves the cursor, erases, sets a title or is text.
+    fn without_sgr(s: &str) -> String {
+        Regex::new(r"\x1b\[[0-9;]*m")
+            .unwrap()
+            .replace_all(s, "")
+            .into_owned()
+    }
+
+    fn apply_str(h: &Highlighter, input: &str) -> String {
+        String::from_utf8(h.apply(input.as_bytes())).unwrap()
+    }
+
+    /// zsh (oh-my-zsh) names the window after the command it runs:
+    /// `ESC ] 2 ; <command> BEL`. A rule matching inside the title used to
+    /// drop the `ESC ]`, and the title was printed as text ("2;ls -G -l …").
+    #[test]
+    fn keeps_a_window_title_whole() {
+        let h = Highlighter::new(vec![rule(PATH_RULE, "#5eead4", 1)]);
+        for title in [
+            "\x1b]2;ls -G -l ~/Library/Mobile\\ Documents/x\x07",
+            "\x1b]2;ls -G -l ~/Library/Mobile\\ Documents/x\x1b\\",
+        ] {
+            let input = format!("{title}total 0\r\n");
+            let out = apply_str(&h, &input);
+            assert!(out.starts_with(title), "title broken: {out:?}");
+            assert_eq!(out, input, "a title is not text to colour");
+        }
+    }
+
+    /// Whatever the rules colour, every cursor move, erase and title of the
+    /// input reaches the terminal, in its place. Dropping one leaves the
+    /// shell's redraw half done: the recalled command shows up twice.
+    #[test]
+    fn never_drops_or_moves_a_control_sequence() {
+        let h = Highlighter::new(vec![
+            rule(PATH_RULE, "#5eead4", 1),
+            rule(r"(?i)\b(?:ok|permit(?:ted)?)\b", "#4ade80", 2),
+        ]);
+        for input in [
+            // An erase right before the first match, a move and an erase
+            // right after it.
+            "\x1b[K ~/a/b\x1b[3D\x1b[K ok\r\n",
+            // zsh recalling a command from history: back to the start of the
+            // line, reprint, erase what is left of the longer one, move back.
+            "\r\x1b[0m\x1b[27m\x1b[24m\x1b[J~ > ls -l /tmp/a\x1b[K\x1b[13D",
+            "\x08\x08\x08ls -l ~/Library/Mobile\\ Documents\x1b[K\x1b[24D",
+            // A path underlined by zsh-syntax-highlighting.
+            "ls /usr/\x1b[4mlocal\x1b[24m/bin\x08\x08 permitted",
+            // A charset switch (`tput sgr0`) before a match.
+            "\x1b(B\x1b[m ok \x1b[0K\r\n",
+        ] {
+            let out = apply_str(&h, input);
+            assert_eq!(without_sgr(&out), without_sgr(input), "for {input:?}");
+        }
+    }
+
+    /// The shell's own escapes inside a match are kept, and the rule's colour
+    /// is set again after each of them, so the match stays coloured.
+    #[test]
+    fn keeps_escapes_inside_a_match_and_colours_on_after_them() {
+        let h = Highlighter::new(vec![rule(PATH_RULE, "#5eead4", 1)]);
+        let out = apply_str(&h, "ls /usr/\x1b[4mlocal\x1b[24m/bin\r\n");
+        assert_eq!(
+            out,
+            format!("ls{TEAL} /usr/\x1b[4m{TEAL}local\x1b[24m{TEAL}/bin\x1b[0m\r\n")
+        );
+    }
+
+    /// A charset switch is three bytes (`ESC ( B`): its last byte is not text.
+    /// Strings (DCS, APC…) run to their terminator and are never coloured.
+    #[test]
+    fn skips_charset_switches_and_strings() {
+        let h = Highlighter::new(vec![rule(r"\berror\b", "#ef4444", 1)]);
+        assert_eq!(
+            apply_str(&h, "\x1b(Berror"),
+            "\x1b(B\x1b[38;2;239;68;68merror\x1b[0m"
+        );
+        let dcs = "\x1bP1$r error\x1b\\ fine";
+        assert_eq!(apply_str(&h, dcs), dcs);
+        let apc = "\x1b_Gerror;more\x1b\\";
+        assert_eq!(apply_str(&h, apc), apc);
+    }
+
+    /// A title cut off at the end of what has arrived so far goes through as
+    /// it is: the rest of it comes in the next chunk.
+    #[test]
+    fn passes_an_unfinished_title_through() {
+        let h = Highlighter::new(vec![rule(PATH_RULE, "#5eead4", 1)]);
+        let input = "\x1b]0;vim ~/notes/today";
+        assert_eq!(apply_str(&h, input), input);
+    }
+
+    /// A pattern that can match nothing ("x*") colours nothing.
+    #[test]
+    fn an_empty_match_changes_nothing() {
+        let h = Highlighter::new(vec![rule("x*", "#ef4444", 1)]);
+        assert_eq!(apply_str(&h, "abc\r\n"), "abc\r\n");
+        assert_eq!(apply_str(&h, "axxb"), "a\x1b[38;2;239;68;68mxx\x1b[0mb");
     }
 
     #[test]
