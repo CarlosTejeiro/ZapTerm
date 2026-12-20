@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.20] - 2026-12-20
+
+### Fixed
+- **macOS: the window buttons and rounded corners were missing after
+  updating.** Earlier versions saved the frameless window setting along with
+  the window's size and position, and restoring it took the native frame
+  away again. The saved state now only restores the size, position and
+  maximised state; the frame always comes from the app.
+- **The Tools and Help menus were cut off at the right edge.** On a Mac these
+  menus sit right against the window's edge, and their lists opened past it.
+  A menu list that would not fit now opens aligned to the right of its name.
+
 ## [1.9.19] - 2026-12-20
 
 ### Changed

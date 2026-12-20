@@ -95,8 +95,16 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(
+            // Size, position, maximised… but not the window frame: that
+            // comes from the config (frameless, native on macOS), and a
+            // restored `decorated: false` saved by an older version would
+            // strip the macOS frame and its traffic lights again.
             tauri_plugin_window_state::Builder::default()
                 .with_filename(WINDOW_STATE_FILE)
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::all()
+                        - tauri_plugin_window_state::StateFlags::DECORATIONS,
+                )
                 .build(),
         )
         .setup(|app| {
