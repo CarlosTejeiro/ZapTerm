@@ -51,7 +51,7 @@ screens, exports or logs.
 
 ## Step 2 — save the device
 
-Click **+** next to **SESSIONS** (or press `Ctrl+N`):
+Click **+** next to **SESSIONS** (or **Session → New Session**):
 
 ![Session dialog using a vault entry](../images/new-session.png)
 

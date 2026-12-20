@@ -152,10 +152,9 @@ All customizable in **Settings → Shortcuts**. Defaults:
 | Shortcut | Action |
 |---|---|
 | `Ctrl+K` | Command palette |
-| `Ctrl+N` | New saved session |
 | `Ctrl+Shift+N` | Quick Connect (ad-hoc, nothing saved) |
-| `Ctrl+T` | New local shell tab |
-| `Ctrl+W` | Close current tab |
+| `Ctrl+Shift+T` | New local shell tab |
+| `Ctrl+Shift+W` | Close current tab (asks first if it has a connected SSH, Telnet or serial session) |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
 | `Ctrl+Shift+H` / `Ctrl+Shift+K` | Split pane horizontally / vertically |
 | `Ctrl+Shift+M` | Toggle multi-exec broadcast |

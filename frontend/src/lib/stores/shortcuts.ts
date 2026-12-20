@@ -3,9 +3,12 @@
 // reactive `bindings` state and wires these helpers to it.
 
 export const SHORTCUT_ACTIONS = [
-  { id: 'new-session', label: 'New session…', default: 'Ctrl+N' },
-  { id: 'new-tab', label: 'New local tab', default: 'Ctrl+T' },
-  { id: 'close-tab', label: 'Close tab', default: 'Ctrl+W' },
+  // Plain Ctrl+<letter> belongs to the shell (Ctrl+W deletes a word, Ctrl+N
+  // is the next history line, Ctrl+T swaps two characters): the defaults use
+  // Ctrl+Shift, and "New session" has none (sidebar +, Session menu, Ctrl+K).
+  { id: 'new-session', label: 'New session…', default: '' },
+  { id: 'new-tab', label: 'New local tab', default: 'Ctrl+Shift+T' },
+  { id: 'close-tab', label: 'Close tab', default: 'Ctrl+Shift+W' },
   { id: 'next-tab', label: 'Next tab', default: 'Ctrl+Tab' },
   { id: 'prev-tab', label: 'Previous tab', default: 'Ctrl+Shift+Tab' },
   { id: 'settings', label: 'Open settings', default: 'Ctrl+,' },
