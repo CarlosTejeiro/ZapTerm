@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.8] - 2026-12-20
+
+### Fixed
+- **Recalling a command with the up arrow could leave two commands on one
+  line**, and a shell that names the window after the command it runs (zsh
+  with oh-my-zsh does) showed that name as text before the output:
+  `2;ls -G -l …`. The highlight rules were to blame: next to a word they
+  colour, such as a path, they dropped what the shell sends to move the
+  cursor, erase a line or set the window title. Now they only add colour, and
+  everything else reaches the terminal as the shell sent it. It affected
+  every kind of session (local tabs since 1.4.0, when they started being
+  highlighted).
+
 ## [1.9.7] - 2026-12-12
 
 ### Changed
