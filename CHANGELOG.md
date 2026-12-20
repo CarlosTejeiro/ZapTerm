@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.12] - 2026-12-20
+
+### Changed
+- **Sharper built-in highlight rules.**
+  - Log levels in capitals are coloured: `ERROR` / `ERR` in red, `WARN` /
+    `WARNING` in yellow (application logs, journald).
+  - Interface states in capitals too: `state UP` / `state DOWN` in
+    `ip addr`, `Up 2 hours` in `docker ps`.
+  - An IPv4 address keeps its prefix (`10.0.0.1/24`), as IPv6 already did.
+  - A full timestamp such as `2026-12-20T08:10:11.123Z` is coloured as one;
+    before, only a piece of the time was.
+  - Counters at zero (`0 input errors`, `0 collisions`, `errors 0`) are
+    shown in grey instead of red, so the counters that aren't zero stand
+    out.
+
+  Only rules you never edited change; your own rules and the ones you
+  modified stay as they are.
+
 ## [1.9.11] - 2026-12-20
 
 ### Changed

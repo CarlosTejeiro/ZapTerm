@@ -167,7 +167,7 @@ pub struct SavedSession {
 
 // rusqlite::Connection is Send; Mutex<Connection> is therefore Send + Sync.
 /// Highest schema version this build knows (the last migration file).
-pub const LATEST_SCHEMA: i64 = 29;
+pub const LATEST_SCHEMA: i64 = 30;
 
 pub struct Database {
     conn: Mutex<Connection>,
@@ -425,6 +425,12 @@ impl Database {
             version,
             29,
             include_str!("migrations/029_enable_disable_highlight.sql"),
+        )?;
+        apply(
+            &conn,
+            version,
+            30,
+            include_str!("migrations/030_sharper_highlight_rules.sql"),
         )?;
         Ok(())
     }
@@ -2540,6 +2546,60 @@ mod migration_tests {
             .unwrap();
         drop(c);
         assert_eq!(pattern_of(&db, "Status: good").as_deref(), Some("mine"));
+        drop(db);
+        let _ = std::fs::remove_file(path);
+    }
+
+    /// 030 sharpens five built-in rules where the user left them as shipped
+    /// and puts its two new rules just before the rules they refine, once.
+    #[test]
+    fn migration_030_sharpens_rules_once_and_in_order() {
+        let path = temp_db("m030");
+        let db = Database::open(&path).unwrap();
+        let rules = |db: &Database| db.list_highlight_rules().unwrap();
+        let pos = |db: &Database, name: &str| {
+            rules(db)
+                .iter()
+                .position(|r| r.name == name)
+                .unwrap_or_else(|| panic!("{name} missing"))
+        };
+        assert_eq!(rules(&db).len(), 24);
+        let pattern = |db: &Database, name: &str| {
+            rules(db)
+                .into_iter()
+                .find(|r| r.name == name)
+                .unwrap()
+                .pattern
+        };
+        assert!(pattern(&db, "Error keyword").contains("ERR(?:OR)?"));
+        assert!(pattern(&db, "Interface up").contains("UP"));
+        assert!(pattern(&db, "IPv4 address").contains("(?:/\\d{1,2})?"));
+        assert!(pos(&db, "Timestamp (ISO 8601)") < pos(&db, "Date"));
+        assert!(pos(&db, "Timestamp (ISO 8601)") < pos(&db, "Time"));
+        assert!(pos(&db, "Zero counter") < pos(&db, "Status: bad"));
+        // Every other rule keeps its relative order.
+        assert!(pos(&db, "Cisco syslog error") < pos(&db, "Error keyword"));
+        assert!(pos(&db, "Status: bad") < pos(&db, "Status: warning"));
+
+        // Again (a restored backup): no duplicates, and a rule the user
+        // edited is left as it is.
+        let c = rusqlite::Connection::open(&path).unwrap();
+        c.execute(
+            "UPDATE highlight_rules SET pattern = '\\bdown\\b' WHERE name = 'Interface down'",
+            [],
+        )
+        .unwrap();
+        c.execute(
+            "UPDATE highlight_rules SET pattern = 'mine' WHERE name = 'Warning keyword'",
+            [],
+        )
+        .unwrap();
+        c.execute_batch(include_str!("migrations/030_sharper_highlight_rules.sql"))
+            .unwrap();
+        drop(c);
+        assert_eq!(rules(&db).len(), 24);
+        assert_eq!(pattern(&db, "Warning keyword"), "mine");
+        assert!(pattern(&db, "Interface down").contains("DOWN"));
         drop(db);
         let _ = std::fs::remove_file(path);
     }
