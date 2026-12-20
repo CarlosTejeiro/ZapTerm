@@ -541,7 +541,7 @@ mod tests {
     #[test]
     fn default_rules_all_compile_and_are_unique() {
         let rules = default_rules();
-        assert_eq!(rules.len(), 22);
+        assert_eq!(rules.len(), 24);
         for r in &rules {
             regex::Regex::new(&r.pattern).unwrap_or_else(|e| panic!("{}: {e}", r.name));
         }
@@ -609,6 +609,81 @@ mod tests {
         let f = colored(&rules, "enablement disables\n");
         assert!(texts(&f, "Status: good").is_empty());
         assert!(texts(&f, "Status: warning").is_empty());
+    }
+
+    /// Log levels in capitals, interface states in any case, IPv4 prefixes,
+    /// whole ISO timestamps and muted zero counters (migration 030).
+    #[test]
+    fn default_rules_on_logs_and_counters() {
+        let rules = default_rules();
+        let f = colored(
+            &rules,
+            "2026-12-20T08:10:13.789Z ERROR failed to connect: connection refused\n",
+        );
+        assert_eq!(
+            texts(&f, "Timestamp (ISO 8601)"),
+            ["2026-12-20T08:10:13.789Z"]
+        );
+        assert!(texts(&f, "Time").is_empty(), "no stray piece of the time");
+        assert_eq!(texts(&f, "Error keyword"), ["ERROR"]);
+        let f = colored(
+            &rules,
+            "2026-12-20 08:10:12+01:00 WARN config key is deprecated\n",
+        );
+        assert_eq!(
+            texts(&f, "Timestamp (ISO 8601)"),
+            ["2026-12-20 08:10:12+01:00"]
+        );
+        assert_eq!(texts(&f, "Warning keyword"), ["WARN"]);
+        // A date alone is still a date.
+        let f = colored(&rules, "released on 2026-11-14\n");
+        assert_eq!(texts(&f, "Date"), ["2026-11-14"]);
+
+        let f = colored(
+            &rules,
+            "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n",
+        );
+        assert_eq!(texts(&f, "Interface up"), ["UP", "UP"]);
+        let f = colored(
+            &rules,
+            "3: eth1: <BROADCAST,MULTICAST> mtu 1500 state DOWN\n",
+        );
+        assert_eq!(texts(&f, "Interface down"), ["DOWN"]);
+        let f = colored(&rules, "3f2a1b9c8d7e   nginx:1.27    Up 2 hours   web\n");
+        assert_eq!(texts(&f, "Interface up"), ["Up"]);
+        // Longer words are left alone.
+        let f = colored(&rules, "backup update setup DOWNLOAD\n");
+        assert!(texts(&f, "Interface up").is_empty());
+        assert!(texts(&f, "Interface down").is_empty());
+
+        let f = colored(
+            &rules,
+            "    inet 192.168.1.20/24 brd 192.168.1.255 scope global\n",
+        );
+        assert_eq!(
+            texts(&f, "IPv4 address"),
+            ["192.168.1.20/24", "192.168.1.255"]
+        );
+
+        let f = colored(
+            &rules,
+            "     0 input errors, 0 CRC, 0 frame\n     0 output errors, 0 collisions, 1 interface resets\n",
+        );
+        assert_eq!(
+            texts(&f, "Zero counter"),
+            ["0 input errors", "0 output errors", "0 collisions"]
+        );
+        assert!(texts(&f, "Status: bad").is_empty());
+        let f = colored(
+            &rules,
+            "        RX errors 0  dropped 3  overruns 0  frame 0\n",
+        );
+        assert_eq!(texts(&f, "Zero counter"), ["errors 0"]);
+        assert_eq!(texts(&f, "Status: bad"), ["dropped"]);
+        // A count that is not zero stays red.
+        let f = colored(&rules, "     12 input errors, 10 drops\n");
+        assert_eq!(texts(&f, "Status: bad"), ["errors", "drops"]);
+        assert!(texts(&f, "Zero counter").is_empty());
     }
 
     #[test]
