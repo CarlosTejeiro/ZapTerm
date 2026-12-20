@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.11] - 2026-12-20
+
+### Changed
+- **Ctrl+W, Ctrl+T and Ctrl+N go to the shell again.** They used to close the
+  tab, open a local tab and open the new-session form, so Ctrl+W (delete the
+  last word in bash and zsh) could end an SSH session in the middle of typing
+  a command. The defaults are now **Ctrl+Shift+W** (close tab) and
+  **Ctrl+Shift+T** (new local tab); **New session** has no shortcut (it's on
+  the **+** next to Sessions, in the **Session** menu and in the Ctrl+K
+  palette). A shortcut you set yourself in **Settings → Shortcuts** stays as
+  it is.
+- **Closing a tab with a connected SSH, Telnet or serial session asks
+  first**, from the shortcut, the tab's ✕ or the palette. Local tabs close
+  straight away.
+
 ## [1.9.10] - 2026-12-20
 
 ### Fixed

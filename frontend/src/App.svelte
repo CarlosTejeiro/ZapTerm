@@ -995,6 +995,35 @@
     focusedPaneId = panes[0]!.id
   }
 
+  /** A pane talking to another machine (SSH, Telnet, serial), not a local shell. */
+  function isRemotePane(p: PaneData): boolean {
+    const proto = p.savedSession?.protocol
+    return !!p.ssh || !!p.telnet || proto === 'ssh' || proto === 'telnet' || proto === 'serial'
+  }
+
+  /// Close a tab the user asked to close (shortcut, tab ✕, palette). A tab
+  /// with a remote session still connected asks first: closing it ends the
+  /// session, and Ctrl+W, the shell's "delete word", used to do that by
+  /// accident.
+  async function requestCloseTab(id: number) {
+    const tab = tabs.find((t) => t.id === id)
+    if (!tab || tabs.length <= 1) return
+    const live = tabPanes(tab).filter(
+      (p) => !p.empty && isRemotePane(p) && tab.statuses.get(p.id) === 'connected',
+    )
+    if (live.length > 0) {
+      const names = live.map((p) => p.label).join(', ')
+      const ok = await ask(
+        live.length === 1
+          ? `This tab is connected to ${names}. Closing it ends the session.`
+          : `This tab is connected to ${names}. Closing it ends these ${live.length} sessions.`,
+        { title: 'Close tab?', kind: 'warning', okLabel: 'Close tab', cancelLabel: 'Cancel' },
+      )
+      if (!ok) return
+    }
+    closeTab(id)
+  }
+
   function closeTab(id: number) {
     if (tabs.length <= 1) return
     const idx = tabs.findIndex((t) => t.id === id)
@@ -1189,7 +1218,7 @@
         addLocalTab()
         break
       case 'close-tab':
-        closeTab(activeTabId)
+        void requestCloseTab(activeTabId)
         break
       case 'next-tab':
       case 'prev-tab': {
@@ -1558,7 +1587,7 @@
       label: 'Close current tab',
       icon: 'x' as const,
       section: 'Actions' as const,
-      run: () => closeTab(activeTabId),
+      run: () => void requestCloseTab(activeTabId),
     },
     {
       id: 'act-open-logs',
@@ -2081,7 +2110,7 @@
         multiCount={activeSessionCount}
         onActivate={activateTab}
         onAdd={addLocalTab}
-        onClose={closeTab}
+        onClose={requestCloseTab}
         onRename={renameTab}
         onDuplicate={duplicateTab}
         onSetColor={setTabColor}

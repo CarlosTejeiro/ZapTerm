@@ -138,7 +138,6 @@
     Session: [
       {
         label: 'New Session',
-        shortcut: 'Ctrl+N',
         action: () => {
           onNewSession?.()
           openMenu = null

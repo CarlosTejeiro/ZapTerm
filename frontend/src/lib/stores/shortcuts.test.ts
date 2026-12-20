@@ -80,15 +80,28 @@ describe('default bindings are all reachable', () => {
   })
 
   it('matches the remaining letter/named-key defaults', () => {
-    expect(match(key('n', { code: 'KeyN', ctrl: true }))).toBe('new-session')
-    expect(match(key('t', { code: 'KeyT', ctrl: true }))).toBe('new-tab')
-    expect(match(key('w', { code: 'KeyW', ctrl: true }))).toBe('close-tab')
+    expect(match(key('T', { code: 'KeyT', ctrl: true, shift: true }))).toBe('new-tab')
+    expect(match(key('W', { code: 'KeyW', ctrl: true, shift: true }))).toBe('close-tab')
     expect(match(key('Tab', { code: 'Tab', ctrl: true }))).toBe('next-tab')
     expect(match(key('Tab', { code: 'Tab', ctrl: true, shift: true }))).toBe('prev-tab')
     expect(match(key(',', { code: 'Comma', ctrl: true }))).toBe('settings')
     expect(match(key('M', { code: 'KeyM', ctrl: true, shift: true }))).toBe('multi-exec')
     expect(match(key('S', { code: 'KeyS', ctrl: true, shift: true }))).toBeNull()
     expect(match(key('N', { code: 'KeyN', ctrl: true, shift: true }))).toBe('quick-connect')
+  })
+
+  // Plain Ctrl+<letter> is the shell's: Ctrl+W deletes a word, Ctrl+N and
+  // Ctrl+T edit the line. Closing a tab on Ctrl+W ended SSH sessions.
+  it('binds no action to a plain Ctrl+letter', () => {
+    for (const c of 'abcdefghijklmnopqrstuvwxyz') {
+      const e = key(c, { code: `Key${c.toUpperCase()}`, ctrl: true })
+      expect(match(e), `Ctrl+${c.toUpperCase()}`).toBeNull()
+    }
+  })
+
+  it('has no default for New session', () => {
+    expect(defaults['new-session']).toBe('')
+    expect(findAction('', defaults)).toBeNull()
   })
 
   it('does not match when an extra modifier is held', () => {

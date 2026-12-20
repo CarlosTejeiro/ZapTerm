@@ -54,7 +54,7 @@ notebooks).
 
 ![New session dialog](images/new-session.png)
 
-- **New saved session** (`Ctrl+N`): pick a protocol (SSH / Telnet / Serial /
+- **New saved session** (**+** next to **SESSIONS**, or **Session → New Session**): pick a protocol (SSH / Telnet / Serial /
   local), fill host, port, username and authentication. Optionally set a colour,
   notes and comma-separated tags.
 - **Quick Connect** (`Ctrl+Shift+N`): connect ad-hoc without saving anything.
@@ -404,10 +404,9 @@ All customizable in **Settings → Shortcuts**. Defaults:
 | Shortcut | Action |
 |---|---|
 | `Ctrl+K` | Command palette |
-| `Ctrl+N` | New saved session |
 | `Ctrl+Shift+N` | Quick Connect |
-| `Ctrl+T` | New local shell tab |
-| `Ctrl+W` | Close current tab |
+| `Ctrl+Shift+T` | New local shell tab |
+| `Ctrl+Shift+W` | Close current tab (asks first if it has a connected SSH, Telnet or serial session) |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
 | `Ctrl+\` / `Ctrl+Shift+\` | Split horizontally / vertically |
 | `Ctrl+Shift+M` | Toggle multi-exec broadcast |
