@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.13] - 2026-12-20
+
+### Changed
+- **What you type is no longer coloured by the highlight rules.** The echo
+  of a command comes back a key or two at a time, and each piece was
+  coloured on its own: the same word came out coloured one time and plain
+  the next (`up` green inside `backup`, half a path in teal). Highlighting
+  now applies to the output, in whole lines; the line you are typing and
+  the prompt are shown as the shell sends them.
+
 ## [1.9.12] - 2026-12-20
 
 ### Changed
