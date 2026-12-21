@@ -1027,6 +1027,37 @@
     closeTab(id)
   }
 
+  /// Close several tabs from a tab's right-click menu (Close others / Close to
+  /// the right), keeping `keep`. As with one tab, remote sessions still
+  /// connected in them are listed and confirmed first, in one question.
+  async function requestCloseTabs(ids: number[], keep: number) {
+    const closing = tabs.filter((t) => ids.includes(t.id) && t.id !== keep)
+    if (closing.length === 0 || !tabs.some((t) => t.id === keep)) return
+    const live = closing.flatMap((tab) =>
+      tabPanes(tab).filter(
+        (p) => !p.empty && isRemotePane(p) && tab.statuses.get(p.id) === 'connected',
+      ),
+    )
+    if (live.length > 0) {
+      const names = live.map((p) => p.label).join(', ')
+      const ok = await ask(
+        `Closing ${closing.length} tab${closing.length === 1 ? '' : 's'} ends ${
+          live.length === 1 ? 'the session' : `${live.length} sessions`
+        } connected to ${names}.`,
+        { title: 'Close tabs?', kind: 'warning', okLabel: 'Close tabs', cancelLabel: 'Cancel' },
+      )
+      if (!ok) return
+    }
+    const gone = new Set(closing.map((t) => t.id))
+    tabs = tabs.filter((t) => !gone.has(t.id))
+    if (gone.has(activeTabId)) activeTabId = keep
+    if (!tabs.some((t) => tabPanes(t).some((p) => p.id === focusedPaneId))) {
+      const active = tabs.find((t) => t.id === activeTabId)
+      if (active) focusedPaneId = firstPaneId(active)
+    }
+    focusActivePane()
+  }
+
   function closeTab(id: number) {
     if (tabs.length <= 1) return
     const idx = tabs.findIndex((t) => t.id === id)
@@ -2116,6 +2147,7 @@
         onActivate={activateTab}
         onAdd={addLocalTab}
         onClose={requestCloseTab}
+        onCloseMany={requestCloseTabs}
         onRename={renameTab}
         onDuplicate={duplicateTab}
         onSetColor={setTabColor}
