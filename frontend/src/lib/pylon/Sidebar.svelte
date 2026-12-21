@@ -25,6 +25,8 @@
     onDeleteFolder?: (folder: Folder) => void
     /** Create a folder inside `parent`. */
     onCreateSubfolder?: (parent: Folder) => void
+    /** Open every session in `folder` and its subfolders, one tab each. */
+    onOpenFolder?: (folder: Folder) => void
     /** Reparent a session via drag-and-drop. `folderId = null` drops at root. */
     onMove?: (sessionId: number, folderId: number | null) => void
     /** Reorder a session inside its parent. `targetIndex` is the 0-based slot
@@ -73,6 +75,7 @@
     onRenameFolder,
     onDeleteFolder,
     onCreateSubfolder,
+    onOpenFolder,
     onMove,
     onReorder,
     onAddSession,
@@ -651,6 +654,19 @@
             <Icon name="folder" size={13} />
             <span class="sb-folder-name">{folder.name.toUpperCase()}</span>
             <span class="sb-count" style:color={theme.textDim}>{total}</span>
+            {#if onOpenFolder && total > 0}
+              <!-- svelte-ignore a11y_interactive_supports_focus a11y_click_events_have_key_events -->
+              <span
+                class="sb-edit"
+                role="button"
+                title="Open all sessions"
+                style:color={theme.textDim}
+                onclick={(e) => {
+                  e.stopPropagation()
+                  onOpenFolder?.(folder)
+                }}><Icon name="play" size={12} /></span
+              >
+            {/if}
             {#if onCreateSubfolder}
               <!-- svelte-ignore a11y_interactive_supports_focus a11y_click_events_have_key_events -->
               <span

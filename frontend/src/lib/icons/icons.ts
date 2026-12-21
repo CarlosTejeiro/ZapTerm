@@ -19,6 +19,8 @@ export const ICON_PATHS = {
   /** Back to the size it had. */
   shrink: '<path d="M13.5 6.5h-4v-4M9.5 6.5 14 2M2.5 9.5h4v4M6.5 9.5 2 14" />',
   plus: '<path d="M8 3v10M3 8h10" />',
+  /** Open / run — a play triangle. */
+  play: '<path d="M5 3.5v9l7.5-4.5z" />',
   folder: '<path d="M2 4.5h4l1.5 2H14v6.5H2z" />',
   chevron: '<path d="M6 3.5 L10.5 8 L6 12.5" />',
   pencil: '<path d="M3 13l.8-3L11 2.8a1.2 1.2 0 0 1 1.7 0l.5.5a1.2 1.2 0 0 1 0 1.7L6 12.2z" />',

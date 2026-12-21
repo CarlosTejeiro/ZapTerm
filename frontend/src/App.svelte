@@ -9,6 +9,7 @@
   import TitleBar from '$lib/pylon/TitleBar.svelte'
   import Sidebar from '$lib/pylon/Sidebar.svelte'
   import TabBar from '$lib/pylon/TabBar.svelte'
+  import { sessionsInFolderTree } from '$lib/pylon/folderTree'
   import type { TabEntry } from '$lib/pylon/TabBar.svelte'
   import type { PaneData } from '$lib/pylon/Pane.svelte'
   import SplitTree from '$lib/pylon/SplitTree.svelte'
@@ -824,6 +825,17 @@
     activeTabId = tab.id
     focusedPaneId = pane.id
     return pane.id
+  }
+
+  /// The ▶ on a sidebar folder: open every session in it and its subfolders,
+  /// one tab each, in sidebar order.
+  function openFolderSessions(folder: Folder) {
+    const list = sessionsInFolderTree(folder.id, folders, sessions)
+    if (list.length === 0) {
+      showToast({ kind: 'warning', title: folder.name, detail: 'This folder has no sessions.' })
+      return
+    }
+    for (const s of list) openSavedSessionTab(s)
   }
 
   /// A saved session dragged from the sidebar and dropped on an empty pane:
@@ -2045,6 +2057,7 @@
           },
         })
       }}
+      onOpenFolder={openFolderSessions}
       onCreateSubfolder={(parent) => {
         openPrompt({
           title: `New folder in "${parent.name}"`,
