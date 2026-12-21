@@ -82,7 +82,12 @@
   import { broadcast, sessionRuntime, paneToSession } from '$lib/stores/sessionRuntime.svelte'
   import { localShells, platformForShell } from '$lib/stores/localShell.svelte'
   import { isMacHost } from '$lib/stores/localShellPlatform'
-  import { loadBindings, matchAction, type ShortcutAction } from '$lib/stores/keybindings.svelte'
+  import {
+    bindings,
+    loadBindings,
+    matchAction,
+    type ShortcutAction,
+  } from '$lib/stores/keybindings.svelte'
   import {
     listSessions,
     listFolders,
@@ -1022,7 +1027,7 @@
   /// accident.
   async function requestCloseTab(id: number) {
     const tab = tabs.find((t) => t.id === id)
-    if (!tab || tabs.length <= 1) return
+    if (!tab) return
     const live = tabPanes(tab).filter(
       (p) => !p.empty && isRemotePane(p) && tab.statuses.get(p.id) === 'connected',
     )
@@ -1071,11 +1076,18 @@
   }
 
   function closeTab(id: number) {
-    if (tabs.length <= 1) return
     const idx = tabs.findIndex((t) => t.id === id)
+    if (idx < 0) return
     tabs = tabs.filter((t) => t.id !== id)
+    // The last tab may close too: the window is then left empty, with a
+    // button to open a new tab (see `.no-tabs`).
+    if (tabs.length === 0) {
+      activeTabId = -1
+      focusedPaneId = -1
+      return
+    }
     if (activeTabId === id) {
-      activeTabId = (tabs[idx] ?? tabs[idx - 1])?.id ?? tabs[0]!.id
+      activeTabId = (tabs[idx] ?? tabs[idx - 1])!.id
     }
     // The focused pane may have gone with the tab; without this the status bar
     // and "focused session" lookups kept pointing at the closed pane.
@@ -2207,6 +2219,21 @@
             {/if}
           </div>
         {/each}
+        {#if tabs.length === 0}
+          <div class="no-tabs" style:color={theme.textDim}>
+            <p>No open tabs</p>
+            <button
+              class="no-tabs-btn"
+              style:color={theme.textPrimary}
+              style:border-color={theme.border}
+              onclick={addLocalTab}
+            >
+              New local tab
+              {#if bindings['new-tab']}<kbd>{bindings['new-tab']}</kbd>{/if}
+            </button>
+            <p class="no-tabs-hint">or open a session from the sidebar</p>
+          </div>
+        {/if}
       </div>
 
       {#if showComparePanel && activeTab?.id === compareTabId}
@@ -2231,19 +2258,22 @@
         />
       {/if}
 
-      <CommandListBar {theme} />
+      <!-- Both act on, or describe, the focused session: none with no tab open. -->
+      {#if activeTab}
+        <CommandListBar {theme} />
 
-      <StatusBar
-        {theme}
-        status={focusedStatus}
-        host={statusHost || undefined}
-        port={statusPort ?? undefined}
-        protocol={statusProtocol}
-        bytesPerSec={focusedRuntimeSessionId
-          ? bytesPerSecBySession[focusedRuntimeSessionId]
-          : undefined}
-        mss={focusedMss}
-      />
+        <StatusBar
+          {theme}
+          status={focusedStatus}
+          host={statusHost || undefined}
+          port={statusPort ?? undefined}
+          protocol={statusProtocol}
+          bytesPerSec={focusedRuntimeSessionId
+            ? bytesPerSecBySession[focusedRuntimeSessionId]
+            : undefined}
+          mss={focusedMss}
+        />
+      {/if}
     </div>
   </div>
 </div>
@@ -2505,6 +2535,47 @@
     overflow: hidden;
     position: relative;
     padding: 6px;
+  }
+
+  .no-tabs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .no-tabs p {
+    margin: 0;
+  }
+
+  .no-tabs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    background: none;
+    border: 1px solid;
+    border-radius: var(--zx-radius);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .no-tabs-btn:hover {
+    background: var(--item-hover-bg, rgba(255, 255, 255, 0.06));
+  }
+
+  .no-tabs-btn kbd {
+    font-family: inherit;
+    font-size: 11px;
+    opacity: 0.6;
+  }
+
+  .no-tabs-hint {
+    font-size: 12px;
+    opacity: 0.8;
   }
 
   .pane-slot {

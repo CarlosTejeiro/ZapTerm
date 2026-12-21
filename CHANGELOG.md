@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.25] - 2026-12-21
+
+### Changed
+- **The last tab can be closed.** Closing it leaves the window empty, with a
+  New local tab button (and its shortcut, Ctrl+Shift+T by default); opening
+  a session from the sidebar works too. The command lists and the status
+  bar are hidden while no tab is open.
+
 ## [1.9.24] - 2026-12-21
 
 ### Added

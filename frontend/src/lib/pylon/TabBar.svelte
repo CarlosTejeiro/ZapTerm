@@ -215,41 +215,43 @@
     >
   </div>
 
-  <!-- Right controls: Split + Multi -->
-  <div class="tab-actions">
-    <button
-      class="tab-action-btn"
-      class:active={splitOn}
-      style:color={splitOn ? theme.accent : theme.textMuted}
-      style:background={splitOn ? `${theme.accent}18` : 'transparent'}
-      style:border="1px solid {splitOn ? `${theme.accent}55` : theme.border}"
-      style:border-radius={theme.radius}
-      onclick={onToggleSplit}
-      title="Toggle split pane (Ctrl+\)"
-    >
-      <Icon name="split" size={13} />
-      Split
-    </button>
-    <button
-      class="tab-action-btn"
-      class:active={multiOn}
-      class:unavailable={multiCount < 2}
-      style:color={multiOn ? theme.accent2 : theme.textMuted}
-      style:background={multiOn ? `${theme.accent2}18` : 'transparent'}
-      style:border="1px solid {multiOn ? `${theme.accent2}55` : theme.border}"
-      style:border-radius={theme.radius}
-      onclick={onToggleMulti}
-      aria-pressed={multiOn}
-      title={multiCount < 2
-        ? 'Multi types in several sessions at once. Split this tab or open a group first (Ctrl+Shift+M)'
-        : multiOn
-          ? `On: what you type in a pane, and the list commands you click, go to all ${multiCount} sessions of this tab (Ctrl+Shift+M)`
-          : `Type in all ${multiCount} sessions of this tab at once (Ctrl+Shift+M)`}
-    >
-      <Icon name="cast" size={13} />
-      {multiOn ? `Multi · ${multiCount}` : 'Multi'}
-    </button>
-  </div>
+  <!-- Right controls: Split + Multi (nothing to split with no tab open) -->
+  {#if tabs.length > 0}
+    <div class="tab-actions">
+      <button
+        class="tab-action-btn"
+        class:active={splitOn}
+        style:color={splitOn ? theme.accent : theme.textMuted}
+        style:background={splitOn ? `${theme.accent}18` : 'transparent'}
+        style:border="1px solid {splitOn ? `${theme.accent}55` : theme.border}"
+        style:border-radius={theme.radius}
+        onclick={onToggleSplit}
+        title="Toggle split pane (Ctrl+\)"
+      >
+        <Icon name="split" size={13} />
+        Split
+      </button>
+      <button
+        class="tab-action-btn"
+        class:active={multiOn}
+        class:unavailable={multiCount < 2}
+        style:color={multiOn ? theme.accent2 : theme.textMuted}
+        style:background={multiOn ? `${theme.accent2}18` : 'transparent'}
+        style:border="1px solid {multiOn ? `${theme.accent2}55` : theme.border}"
+        style:border-radius={theme.radius}
+        onclick={onToggleMulti}
+        aria-pressed={multiOn}
+        title={multiCount < 2
+          ? 'Multi types in several sessions at once. Split this tab or open a group first (Ctrl+Shift+M)'
+          : multiOn
+            ? `On: what you type in a pane, and the list commands you click, go to all ${multiCount} sessions of this tab (Ctrl+Shift+M)`
+            : `Type in all ${multiCount} sessions of this tab at once (Ctrl+Shift+M)`}
+      >
+        <Icon name="cast" size={13} />
+        {multiOn ? `Multi · ${multiCount}` : 'Multi'}
+      </button>
+    </div>
+  {/if}
 </div>
 
 <svelte:window
@@ -297,7 +299,6 @@
     <div class="menu-sep" style:background={theme.border}></div>
     <button
       class="menu-item"
-      disabled={tabs.length <= 1}
       onclick={() => {
         const id = menuTab
         closeMenu()
