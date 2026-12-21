@@ -139,6 +139,8 @@
     clampSidebarWidth,
     applySidebarWidth,
     DEFAULT_SIDEBAR_WIDTH,
+    connectionSettings,
+    applyConfirmCloseTab,
   } from '$lib/stores/settings.svelte'
   import type { SavedSession, Folder, BroadcastGroup, Snippet, LoginStep } from '$lib/bridge/types'
   import { groups, loadGroups } from '$lib/stores/groups.svelte'
@@ -1021,6 +1023,33 @@
     return !!p.ssh || !!p.telnet || proto === 'ssh' || proto === 'telnet' || proto === 'serial'
   }
 
+  /// Ask before closing tabs with remote sessions still connected, unless
+  /// that was turned off (Settings → SSH, or "don't ask again" here).
+  async function confirmCloseConnected(text: string, title: string, closeLabel: string) {
+    if (!connectionSettings.confirmCloseTab) return true
+    const dontAsk = "Close, don't ask again"
+    const answer = await message(text, {
+      title,
+      kind: 'warning',
+      buttons: { yes: closeLabel, no: dontAsk, cancel: 'Cancel' },
+    })
+    if (answer === dontAsk) {
+      try {
+        await applyConfirmCloseTab(false)
+        showToast({
+          kind: 'info',
+          title: 'Tabs close without asking',
+          detail: 'Turn the question back on in Settings → SSH.',
+        })
+      } catch (e) {
+        showToast({ kind: 'error', title: 'Setting not saved', detail: errorText(e) })
+      }
+      return true
+    }
+    // Anything else (Cancel, Escape, the window closed) keeps the tabs.
+    return answer === closeLabel
+  }
+
   /// Close a tab the user asked to close (shortcut, tab ✕, palette). A tab
   /// with a remote session still connected asks first: closing it ends the
   /// session, and Ctrl+W, the shell's "delete word", used to do that by
@@ -1033,11 +1062,12 @@
     )
     if (live.length > 0) {
       const names = live.map((p) => p.label).join(', ')
-      const ok = await ask(
+      const ok = await confirmCloseConnected(
         live.length === 1
           ? `This tab is connected to ${names}. Closing it ends the session.`
           : `This tab is connected to ${names}. Closing it ends these ${live.length} sessions.`,
-        { title: 'Close tab?', kind: 'warning', okLabel: 'Close tab', cancelLabel: 'Cancel' },
+        'Close tab?',
+        'Close tab',
       )
       if (!ok) return
     }
@@ -1057,11 +1087,12 @@
     )
     if (live.length > 0) {
       const names = live.map((p) => p.label).join(', ')
-      const ok = await ask(
+      const ok = await confirmCloseConnected(
         `Closing ${closing.length} tab${closing.length === 1 ? '' : 's'} ends ${
           live.length === 1 ? 'the session' : `${live.length} sessions`
         } connected to ${names}.`,
-        { title: 'Close tabs?', kind: 'warning', okLabel: 'Close tabs', cancelLabel: 'Cancel' },
+        'Close tabs?',
+        'Close tabs',
       )
       if (!ok) return
     }
