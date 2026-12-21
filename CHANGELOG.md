@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.22] - 2026-12-21
+
+### Changed
+- **The terminal font is 12px by default** (was 14px). This applies to new
+  installs; an existing install keeps the size it has, which can be changed
+  in Settings → Terminal → Size.
+
 ## [1.9.21] - 2026-12-20
 
 ### Fixed

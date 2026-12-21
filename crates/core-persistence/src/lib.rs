@@ -2093,6 +2093,17 @@ mod tests {
     }
 
     #[test]
+    fn a_new_database_starts_the_terminal_at_12px() {
+        let (db, path) = temp_db();
+        assert_eq!(
+            db.get_setting("terminal.fontSize").unwrap().as_deref(),
+            Some("12")
+        );
+        drop(db);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
     fn recent_commands_stay_in_their_session() {
         let (db, path) = temp_db();
         let mk = |name: &str| {

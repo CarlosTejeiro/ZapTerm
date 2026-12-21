@@ -12,7 +12,7 @@ const LEGACY_CASCADIA = 'Cascadia Code, JetBrains Mono, monospace'
 
 export const terminalSettings = $state({
   fontFamily: DEFAULT_FONT_FAMILY,
-  fontSize: 14,
+  fontSize: 12,
   lineHeight: 1.2,
   cursorStyle: 'block' as 'block' | 'underline' | 'bar',
   cursorBlink: true,

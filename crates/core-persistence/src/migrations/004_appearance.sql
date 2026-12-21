@@ -76,10 +76,12 @@ INSERT OR IGNORE INTO color_schemes (name, palette_json, is_builtin) VALUES (
 );
 
 -- ── Default terminal settings ────────────────────────────────────────────────
+-- Only a new database runs this, so changing a default here (fontSize, was 14
+-- before 1.9.22) leaves the settings of existing installs alone.
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
     ('terminal.fontFamily',        'Cascadia Code, JetBrains Mono, monospace'),
-    ('terminal.fontSize',          '14'),
+    ('terminal.fontSize',          '12'),
     ('terminal.lineHeight',        '1.2'),
     ('terminal.cursorStyle',       'block'),
     ('terminal.cursorBlink',       'true'),
