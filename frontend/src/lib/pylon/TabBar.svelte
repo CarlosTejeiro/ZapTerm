@@ -3,6 +3,7 @@
   import { cubicOut } from 'svelte/easing'
   import type { PylonTheme } from '$lib/themes/index'
   import Icon from '$lib/icons/Icon.svelte'
+  import { tabsToClose, type CloseScope } from './tabClose'
 
   export interface TabEntry {
     id: number
@@ -24,6 +25,8 @@
     onActivate: (id: number) => void
     onAdd: () => void
     onClose: (id: number) => void
+    /** Close several tabs at once (right-click → Close others / to the right). */
+    onCloseMany?: (ids: number[], keep: number) => void
     onRename?: (id: number, label: string) => void
     onDuplicate?: (id: number) => void
     onSetColor?: (id: number, color: string) => void
@@ -41,6 +44,7 @@
     onActivate,
     onAdd,
     onClose,
+    onCloseMany,
     onRename,
     onDuplicate,
     onSetColor,
@@ -104,6 +108,18 @@
   }
   function closeMenu() {
     menuTab = null
+  }
+
+  function closeScope(scope: CloseScope) {
+    const keep = menuTab
+    closeMenu()
+    if (keep == null) return
+    const ids = tabsToClose(
+      tabs.map((t) => t.id),
+      keep,
+      scope,
+    )
+    if (ids.length > 0) onCloseMany?.(ids, keep)
   }
 </script>
 
@@ -236,6 +252,15 @@
   </div>
 </div>
 
+<svelte:window
+  onkeydown={(e) => {
+    if (menuTab !== null && e.key === 'Escape') {
+      e.preventDefault()
+      closeMenu()
+    }
+  }}
+/>
+
 {#if menuTab !== null}
   <button
     class="menu-backdrop"
@@ -269,6 +294,27 @@
         closeMenu()
       }}>Duplicate</button
     >
+    <div class="menu-sep" style:background={theme.border}></div>
+    <button
+      class="menu-item"
+      disabled={tabs.length <= 1}
+      onclick={() => {
+        const id = menuTab
+        closeMenu()
+        if (id != null) onClose(id)
+      }}>Close</button
+    >
+    {#if onCloseMany}
+      <button class="menu-item" disabled={tabs.length <= 1} onclick={() => closeScope('others')}
+        >Close others</button
+      >
+      <button
+        class="menu-item"
+        disabled={menuTab == null || tabs.at(-1)?.id === menuTab}
+        onclick={() => closeScope('right')}>Close to the right</button
+      >
+    {/if}
+    <div class="menu-sep" style:background={theme.border}></div>
     <div class="menu-colors">
       {#each TAB_COLORS as c (c)}
         <button
@@ -498,8 +544,18 @@
     font: inherit;
   }
 
-  .menu-item:hover {
+  .menu-item:hover:not(:disabled) {
     background: var(--item-hover-bg, rgba(255, 255, 255, 0.08));
+  }
+
+  .menu-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .menu-sep {
+    height: 1px;
+    margin: 3px 6px;
   }
 
   .menu-colors {

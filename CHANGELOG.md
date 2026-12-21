@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.23] - 2026-12-21
+
+### Added
+- **Close other tabs, or the tabs to the right.** Right-clicking a tab now
+  offers Close, Close others and Close to the right, as in VS Code. If any
+  of the tabs being closed has a remote session still connected, one
+  question lists them before anything closes.
+
+### Fixed
+- **Escape closes a tab's right-click menu.**
+
 ## [1.9.22] - 2026-12-21
 
 ### Changed
