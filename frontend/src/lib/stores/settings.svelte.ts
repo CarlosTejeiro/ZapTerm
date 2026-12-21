@@ -29,6 +29,8 @@ export const connectionSettings = $state({
   keepaliveSecs: 60,
   // Auto-reconnect a session when the remote drops the link.
   autoReconnect: true,
+  // Ask before closing a tab whose remote session is still connected.
+  confirmCloseTab: true,
 })
 
 // ── UI layout settings ──────────────────────────────────────────────────────
@@ -66,6 +68,7 @@ export async function loadSettings(): Promise<void> {
     'connection.autoReconnect',
     'ui.sidebar_width',
     'ui.theme',
+    'connection.confirmCloseTab',
   ]
   try {
     const values = await Promise.all(keys.map((k) => getSetting(k)))
@@ -95,6 +98,8 @@ export async function loadSettings(): Promise<void> {
     // UI theme: setTheme ignores unknown names, so a value saved by a build
     // that still shipped a since-removed theme simply keeps the default.
     if (values[9]) setTheme(values[9])
+    if (values[10] !== null && values[10] !== undefined)
+      connectionSettings.confirmCloseTab = values[10] === 'true'
   } catch {
     // use defaults
   }
@@ -123,6 +128,11 @@ export async function applyKeepalive(secs: number): Promise<void> {
 export async function applyAutoReconnect(enabled: boolean): Promise<void> {
   connectionSettings.autoReconnect = enabled
   await setSetting('connection.autoReconnect', String(enabled))
+}
+
+export async function applyConfirmCloseTab(enabled: boolean): Promise<void> {
+  connectionSettings.confirmCloseTab = enabled
+  await setSetting('connection.confirmCloseTab', String(enabled))
 }
 
 export async function applyColorScheme(name: string): Promise<void> {

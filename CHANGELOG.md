@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.26] - 2026-12-21
+
+### Added
+- **Closing tabs without being asked.** The question shown when closing a
+  tab with a connected SSH, Telnet or serial session now has a
+  "Close, don't ask again" button, and Settings → SSH has a checkbox,
+  "Ask before closing a tab with a connected session", to turn the
+  question off or back on. It applies to closing one tab and to Close
+  others / Close to the right.
+
 ## [1.9.25] - 2026-12-21
 
 ### Changed

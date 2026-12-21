@@ -11,6 +11,7 @@
     connectionSettings,
     applyKeepalive,
     applyAutoReconnect,
+    applyConfirmCloseTab,
   } from '$lib/stores/settings.svelte'
 
   type Priority = 'auto' | 'pageant-first' | 'openssh-only' | 'pageant-only'
@@ -99,6 +100,15 @@
         onchange={(e) => void applyAutoReconnect((e.currentTarget as HTMLInputElement).checked)}
       />
       <span>Auto-reconnect when a session drops (not serial sessions)</span>
+    </label>
+
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={connectionSettings.confirmCloseTab}
+        onchange={(e) => void applyConfirmCloseTab((e.currentTarget as HTMLInputElement).checked)}
+      />
+      <span>Ask before closing a tab with a connected session (SSH, Telnet, serial)</span>
     </label>
   </section>
 
