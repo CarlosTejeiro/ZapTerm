@@ -17,3 +17,25 @@ export function rootFolders(folders: Folder[]): Folder[] {
   for (const r of roots) visit(r.id)
   return [...roots, ...folders.filter((f) => !reached.has(f.id))]
 }
+
+/**
+ * The sessions of a folder and of all its subfolders, in sidebar order: the
+ * folder's own sessions first, then each subfolder's, depth first. A folder
+ * met twice (a parent loop) is only walked once.
+ */
+export function sessionsInFolderTree<S extends { folder_id: number | null }>(
+  folderId: number,
+  folders: Folder[],
+  sessions: S[],
+): S[] {
+  const out: S[] = []
+  const seen = new Set<number>()
+  const walk = (id: number) => {
+    if (seen.has(id)) return
+    seen.add(id)
+    for (const s of sessions) if (s.folder_id === id) out.push(s)
+    for (const c of folders) if (c.parent_id === id && c.id !== id) walk(c.id)
+  }
+  walk(folderId)
+  return out
+}

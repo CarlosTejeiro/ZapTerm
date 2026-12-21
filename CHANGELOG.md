@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.24] - 2026-12-21
+
+### Added
+- **Open every session in a folder at once.** A folder in the sidebar now
+  has a ▶ button (shown on hover, next to its count): it opens each session
+  in the folder and its subfolders in its own tab, in sidebar order.
+
 ## [1.9.23] - 2026-12-21
 
 ### Added
