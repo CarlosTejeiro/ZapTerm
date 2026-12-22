@@ -76,11 +76,31 @@ jobs:
           $pkg = Get-AppxPackage -Name (Get-Content packaging/msix/identity.json -Raw | ConvertFrom-Json).name
           if (-not $pkg) { throw 'package not installed' }
           Write-Host "installed $($pkg.PackageFullName) at $($pkg.InstallLocation)"
+          # The index must list the unplated icons, or the taskbar draws a
+          # coloured square behind a shrunken icon.
+          $makepri = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makepri.exe' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          & $makepri.FullName dump /if "$($pkg.InstallLocation)\resources.pri" /of pri-dump.xml /o
+          if ($LASTEXITCODE -ne 0) { throw 'makepri dump failed' }
+          $dump = Get-Content pri-dump.xml -Raw
+          foreach ($size in 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256) {
+            foreach ($form in 'unplated', 'lightunplated') {
+              $file = "Square44x44Logo.targetsize-${size}_altform-$form.png"
+              if (-not $dump.Contains($file)) { throw "resources.pri does not list $file" }
+            }
+          }
+          Write-Host 'resources.pri lists every unplated icon'
           Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!ZapTerm"
           Start-Sleep -Seconds 20
           $proc = Get-Process zapterm -ErrorAction SilentlyContinue
           if (-not $proc) { throw 'zapterm is not running 20 s after start' }
           Write-Host "running: pid $($proc.Id), from $($proc.Path)"
+          # A picture of the desktop, to look at the taskbar icon.
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $shot.Save("$PWD\desktop.png")
           # Where the data went: inside the package's own folder (MSIX
           # redirects AppData writes of a packaged app).
           Get-ChildItem "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)" -Recurse -Depth 4 -ErrorAction SilentlyContinue |
@@ -92,4 +112,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ZapTerm-msix-test
-          path: ZapTerm_test.msix
+          path: |
+            ZapTerm_test.msix
+            desktop.png

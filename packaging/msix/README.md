@@ -8,6 +8,11 @@ the setup EXE and the portable EXE on GitHub are unchanged.
   desktop program (`runFullTrust`), not sandboxed.
 - `identity.json` — the package identity Partner Center assigns.
 - `make-msix.ps1` — builds the package from a built `zapterm.exe`.
+- `icons/` — the taskbar, Start and Alt+Tab icon in every size Windows asks
+  for, drawn from `crates/app/icons/icon.svg` without its margin. The script
+  adds each one as the plain, dark-theme (`altform-unplated`) and light-theme
+  (`altform-lightunplated`) variant and indexes them in `resources.pri`.
+  Without them Windows draws a square of the accent colour behind the icon.
 
 ## Set-up, once
 
@@ -44,7 +49,9 @@ connections, serial ports and local shells.
 `.github/workflows/msix.yml` runs on pull requests that touch this folder: it
 builds the app on Windows, packs the MSIX, signs it with a throwaway
 certificate (a package only installs when signed by its Publisher), installs
-it, starts ZapTerm and checks it is still running after 20 seconds.
+it, checks that the unplated icons are in its index, starts ZapTerm and checks
+it is still running after 20 seconds. The run's artifact has a picture of the
+desktop (`desktop.png`) to look at the taskbar icon.
 
 Not covered by that check: opening sessions, the local shell, and the vault's
 "remember on this computer" inside the package. Try those on a real Windows

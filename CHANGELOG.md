@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.28] - 2026-12-22
+
+### Fixed
+- **Microsoft Store version: the taskbar icon no longer sits on a coloured
+  square.** The package lacked the icon variants Windows uses on the taskbar,
+  in Start and in Alt+Tab, so it shrank the icon and drew the accent colour
+  behind it. The GitHub installers were not affected.
+
 ## [1.9.27] - 2026-12-22
 
 ### Fixed
