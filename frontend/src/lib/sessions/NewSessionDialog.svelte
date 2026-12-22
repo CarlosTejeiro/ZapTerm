@@ -1134,7 +1134,7 @@
     border: 1px solid var(--zx-border);
     border-radius: var(--zx-radius-lg);
     padding: 1.5rem;
-    width: 42rem;
+    width: 48rem;
     max-width: 95vw;
     /* Cap to the viewport and scroll the form body when it's taller. */
     max-height: 100%;
@@ -1143,7 +1143,10 @@
        Wide items (host/port row, hints, the details panels and the action
        buttons) span both columns. */
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, …): a plain 1fr column never gets narrower than its widest
+       content, so a select holding a long folder or vault name widened its
+       column past the dialog, and the whole form scrolled sideways. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-content: start;
     gap: 0.7rem 1.1rem;
     color: var(--zx-text);
@@ -1162,7 +1165,7 @@
   /* Collapse to a single column when the window is narrow. */
   @media (max-width: 34rem) {
     .dialog {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -1208,6 +1211,9 @@
   input,
   select,
   textarea {
+    /* Never wider than the column (a long option name is cut off instead). */
+    min-width: 0;
+    max-width: 100%;
     background: color-mix(in srgb, var(--zx-text) 6%, transparent);
     border: 1px solid var(--zx-border);
     border-radius: var(--zx-radius-sm);

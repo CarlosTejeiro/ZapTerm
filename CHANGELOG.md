@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ZapTerm continues ZAPX, which is frozen at 0.42.1; its history is in the
 [ZAPX changelog](https://github.com/CarlosTejeiro/zapx/blob/main/CHANGELOG.md).
 
+## [1.9.27] - 2026-12-22
+
+### Fixed
+- **The New / Edit Session dialog no longer scrolls sideways.** A long
+  folder or vault entry name made its column wider than the dialog, so the
+  form had to be scrolled left and right. Long names are now cut off inside
+  their field, and the dialog is a little wider (48rem, was 42rem).
+
 ## [1.9.26] - 2026-12-21
 
 ### Added
